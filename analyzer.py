@@ -1,0 +1,146 @@
+import time
+from typing import Dict, List, Optional, Any
+from config import DEFAULT_WEAR_WARNING_PCT, DEFAULT_WEAR_CRITICAL_PCT, DEFAULT_SPARE_WARNING_PCT
+
+class SSDAnalyzer:
+    """Analyzes SSD telemetry to calculate write velocities, wear rates, and lifespan projections."""
+
+    def __init__(self, storage):
+        self.storage = storage
+
+    def analyze_drive(self, drive_info: Dict[str, Any], latest_snapshot: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Performs analytical assessment on an SSD's current state and historical progression."""
+        serial = drive_info["serial"]
+        if not latest_snapshot:
+            latest_snapshot = self.storage.get_latest_snapshot(serial)
+
+        if not latest_snapshot:
+            return {
+                "serial": serial,
+                "has_data": False,
+            }
+
+        now = int(time.time())
+        rated_tbw = drive_info.get("user_tbw_override") or drive_info.get("rated_tbw") or 600.0
+        total_tbw = latest_snapshot.get("total_tbw", 0.0)
+        total_bytes_written = latest_snapshot.get("total_bytes_written", 0)
+        percent_used = latest_snapshot.get("percent_used", 0.0)
+        endurance_remaining_pct = latest_snapshot.get("endurance_remaining_pct", max(0.0, 100.0 - percent_used))
+        poh = latest_snapshot.get("power_on_hours", 1)
+        avail_spare = latest_snapshot.get("avail_spare_pct", 100.0)
+        temp_c = latest_snapshot.get("temperature_c", 0.0)
+
+        # 1. Lifetime average write velocity
+        lifetime_hours = max(1, poh)
+        lifetime_gb_per_hour = (total_bytes_written / (1024 ** 3)) / lifetime_hours
+        lifetime_gb_per_day = lifetime_gb_per_hour * 24.0
+
+        # 2. Windowed recent write velocities (last 24 hours, last 7 days)
+        snapshots_24h = self.storage.get_history(serial, start_time=now - 86400)
+        snapshots_7d = self.storage.get_history(serial, start_time=now - (7 * 86400))
+
+        recent_gb_per_day = None
+        if len(snapshots_24h) >= 2:
+            first_s = snapshots_24h[0]
+            last_s = snapshots_24h[-1]
+            time_delta_sec = last_s["timestamp"] - first_s["timestamp"]
+            if time_delta_sec > 1800: # at least 30 min of data
+                bytes_delta = max(0, last_s["total_bytes_written"] - first_s["total_bytes_written"])
+                recent_gb_per_day = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+        elif len(snapshots_7d) >= 2:
+            first_s = snapshots_7d[0]
+            last_s = snapshots_7d[-1]
+            time_delta_sec = last_s["timestamp"] - first_s["timestamp"]
+            if time_delta_sec > 3600:
+                bytes_delta = max(0, last_s["total_bytes_written"] - first_s["total_bytes_written"])
+                recent_gb_per_day = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+
+        active_burn_rate_gb_day = recent_gb_per_day if recent_gb_per_day is not None else round(lifetime_gb_per_day, 2)
+
+        # 3. Lifespan projections
+        remaining_tbw = max(0.0, rated_tbw - total_tbw)
+        pct_tbw_consumed = round((total_tbw / rated_tbw) * 100.0, 1) if rated_tbw > 0 else 0.0
+
+        projected_days_left = None
+        projected_lifespan_text = "Calculating..."
+
+        if endurance_remaining_pct <= 0 or (rated_tbw > 0 and total_tbw >= rated_tbw):
+            projected_days_left = 0
+            projected_lifespan_text = "Endurance exceeded rated specification (operating past warranty threshold)"
+        elif active_burn_rate_gb_day > 0.01:
+            # Estimate remaining days based on remaining rated TBW
+            remaining_gb = remaining_tbw * 1024.0
+            projected_days_left = int(remaining_gb / active_burn_rate_gb_day)
+
+            years = projected_days_left // 365
+            months = (projected_days_left % 365) // 30
+            days = (projected_days_left % 365) % 30
+
+            parts = []
+            if years > 0:
+                parts.append(f"{years} year{'s' if years != 1 else ''}")
+            if months > 0 and years < 5:
+                parts.append(f"{months} month{'s' if months != 1 else ''}")
+            if years == 0 and months == 0:
+                parts.append(f"{days} day{'s' if days != 1 else ''}")
+
+            projected_lifespan_text = f"~{' '.join(parts)} remaining at current write rate"
+        else:
+            projected_lifespan_text = "Endurance life is virtually indefinite at negligible write rate"
+
+        # 4. Check for alerts
+        self._check_alerts(drive_info, latest_snapshot, percent_used, avail_spare, temp_c)
+
+        return {
+            "serial": serial,
+            "model": drive_info.get("model"),
+            "device_node": drive_info.get("device_node"),
+            "interface": drive_info.get("interface"),
+            "size_bytes": drive_info.get("size_bytes"),
+            "capacity_gb": round(drive_info.get("size_bytes", 0) / (1024 ** 3), 1),
+            "rated_tbw": rated_tbw,
+            "total_tbw": round(total_tbw, 2),
+            "total_tbr": round(latest_snapshot.get("total_tbr", 0.0), 2),
+            "pct_tbw_consumed": pct_tbw_consumed,
+            "remaining_tbw": round(remaining_tbw, 2),
+            "percent_used": percent_used,
+            "endurance_remaining_pct": endurance_remaining_pct,
+            "avail_spare_pct": avail_spare,
+            "temperature_c": temp_c,
+            "power_on_hours": poh,
+            "power_on_days": round(poh / 24.0, 1),
+            "power_on_years": round(poh / 8760.0, 2),
+            "active_burn_rate_gb_day": active_burn_rate_gb_day,
+            "lifetime_burn_rate_gb_day": round(lifetime_gb_per_day, 2),
+            "projected_days_left": projected_days_left,
+            "projected_lifespan_text": projected_lifespan_text,
+            "smart_status": latest_snapshot.get("smart_status", "Healthy"),
+            "last_updated": latest_snapshot.get("timestamp"),
+        }
+
+    def _check_alerts(self, drive_info: Dict[str, Any], snapshot: Dict[str, Any], wear_pct: float, spare_pct: float, temp_c: float):
+        serial = drive_info["serial"]
+        model = drive_info.get("model", "SSD")
+
+        if wear_pct >= DEFAULT_WEAR_CRITICAL_PCT:
+            self.storage.save_alert(
+                serial, "critical",
+                f"{model} ({drive_info.get('device_node')}) has consumed {wear_pct}% of endurance (critical wear)."
+            )
+        elif wear_pct >= DEFAULT_WEAR_WARNING_PCT:
+            self.storage.save_alert(
+                serial, "warning",
+                f"{model} ({drive_info.get('device_node')}) has reached {wear_pct}% wear level."
+            )
+
+        if spare_pct <= DEFAULT_SPARE_WARNING_PCT:
+            self.storage.save_alert(
+                serial, "critical",
+                f"{model} available spare reserve blocks dropped to {spare_pct}%."
+            )
+
+        if temp_c >= 70.0:
+            self.storage.save_alert(
+                serial, "warning",
+                f"{model} temperature reached {temp_c} C."
+            )

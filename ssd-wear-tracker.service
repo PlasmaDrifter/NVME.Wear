@@ -1,0 +1,16 @@
+[Unit]
+Description=SSD Wear Tracker - Real-time Endurance & Lifespan Monitor
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Source/ssd-wear-tracker
+ExecStart=/usr/bin/python3 %h/Source/ssd-wear-tracker/app.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+Environment=SSD_TRACKER_HOST=127.0.0.1
+Environment=SSD_TRACKER_PORT=8780
+
+[Install]
+WantedBy=default.target
