@@ -789,146 +789,154 @@
             const burnData = history.map(item => item.burn_rate_gb_day !== undefined ? item.burn_rate_gb_day : activeRate);
             const avgData = history.map(() => lifetimeRate);
 
-            // 1. Render Wear Progression Chart
+            // 1. Render or Update Wear Progression Chart
             if (wearChartInstance) {
-                wearChartInstance.destroy();
-            }
-
-            wearChartInstance = new Chart(wearCtx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Wear Used (%)',
-                            data: wearData,
-                            borderColor: '#38bdf8',
-                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.2,
-                            yAxisID: 'yWear'
-                        },
-                        {
-                            label: 'Total Written (TBW)',
-                            data: tbwData,
-                            borderColor: '#a855f7',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            borderDash: [4, 4],
-                            tension: 0.2,
-                            yAxisID: 'yTBW'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: {
-                            labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
-                        },
-                        tooltip: {
-                            backgroundColor: '#1e293b',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#cbd5e1',
-                            borderColor: '#334155',
-                            borderWidth: 1
-                        }
+                wearChartInstance.data.labels = labels;
+                wearChartInstance.data.datasets[0].data = wearData;
+                wearChartInstance.data.datasets[1].data = tbwData;
+                wearChartInstance.update('none');
+            } else {
+                wearChartInstance = new Chart(wearCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Wear Used (%)',
+                                data: wearData,
+                                borderColor: '#38bdf8',
+                                backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.2,
+                                yAxisID: 'yWear'
+                            },
+                            {
+                                label: 'Total Written (TBW)',
+                                data: tbwData,
+                                borderColor: '#a855f7',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                borderDash: [4, 4],
+                                tension: 0.2,
+                                yAxisID: 'yTBW'
+                            }
+                        ]
                     },
-                    scales: {
-                        x: {
-                            grid: { color: '#1e293b' },
-                            ticks: { color: '#64748b', maxTicksLimit: 8 }
+                    options: {
+                        animation: false,
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
+                            },
+                            tooltip: {
+                                backgroundColor: '#1e293b',
+                                titleColor: '#f8fafc',
+                                bodyColor: '#cbd5e1',
+                                borderColor: '#334155',
+                                borderWidth: 1
+                            }
                         },
-                        yWear: {
-                            type: 'linear',
-                            position: 'left',
-                            title: { display: true, text: 'Wear Used (%)', color: '#38bdf8' },
-                            grid: { color: '#334155' },
-                            ticks: { color: '#38bdf8' },
-                            suggestedMin: 0,
-                            suggestedMax: 100
-                        },
-                        yTBW: {
-                            type: 'linear',
-                            position: 'right',
-                            title: { display: true, text: 'Total TBW', color: '#a855f7' },
-                            grid: { drawOnChartArea: false },
-                            ticks: { color: '#a855f7' }
-                        }
-                    }
-                }
-            });
-
-            // 2. Render Dedicated Daily Write Velocity (Burn Rate) Chart
-            if (burnChartInstance) {
-                burnChartInstance.destroy();
-            }
-
-            burnChartInstance = new Chart(burnCtx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Daily Write Velocity (GB/day)',
-                            data: burnData,
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.25,
-                            pointBackgroundColor: '#f59e0b',
-                            pointRadius: 3
-                        },
-                        {
-                            label: 'Lifetime Average (GB/day)',
-                            data: avgData,
-                            borderColor: '#94a3b8',
-                            backgroundColor: 'transparent',
-                            borderWidth: 1.5,
-                            borderDash: [5, 5],
-                            pointRadius: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: {
-                            labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
-                        },
-                        tooltip: {
-                            backgroundColor: '#1e293b',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#cbd5e1',
-                            borderColor: '#334155',
-                            borderWidth: 1,
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} GB/day`;
-                                }
+                        scales: {
+                            x: {
+                                grid: { color: '#1e293b' },
+                                ticks: { color: '#64748b', maxTicksLimit: 8 }
+                            },
+                            yWear: {
+                                type: 'linear',
+                                position: 'left',
+                                title: { display: true, text: 'Wear Used (%)', color: '#38bdf8' },
+                                grid: { color: '#334155' },
+                                ticks: { color: '#38bdf8' },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            },
+                            yTBW: {
+                                type: 'linear',
+                                position: 'right',
+                                title: { display: true, text: 'Total TBW', color: '#a855f7' },
+                                grid: { drawOnChartArea: false },
+                                ticks: { color: '#a855f7' }
                             }
                         }
+                    }
+                });
+            }
+
+            // 2. Render or Update Daily Write Velocity (Burn Rate) Chart
+            if (burnChartInstance) {
+                burnChartInstance.data.labels = labels;
+                burnChartInstance.data.datasets[0].data = burnData;
+                burnChartInstance.data.datasets[1].data = avgData;
+                burnChartInstance.update('none');
+            } else {
+                burnChartInstance = new Chart(burnCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Daily Write Velocity (GB/day)',
+                                data: burnData,
+                                borderColor: '#f59e0b',
+                                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.25,
+                                pointBackgroundColor: '#f59e0b',
+                                pointRadius: 3
+                            },
+                            {
+                                label: 'Lifetime Average (GB/day)',
+                                data: avgData,
+                                borderColor: '#94a3b8',
+                                backgroundColor: 'transparent',
+                                borderWidth: 1.5,
+                                borderDash: [5, 5],
+                                pointRadius: 0
+                            }
+                        ]
                     },
-                    scales: {
-                        x: {
-                            grid: { color: '#1e293b' },
-                            ticks: { color: '#64748b', maxTicksLimit: 8 }
+                    options: {
+                        animation: false,
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
+                            },
+                            tooltip: {
+                                backgroundColor: '#1e293b',
+                                titleColor: '#f8fafc',
+                                bodyColor: '#cbd5e1',
+                                borderColor: '#334155',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} GB/day`;
+                                    }
+                                }
+                            }
                         },
-                        y: {
-                            title: { display: true, text: 'Velocity (GB / day)', color: '#f59e0b' },
-                            grid: { color: '#334155' },
-                            ticks: { color: '#f59e0b' },
-                            suggestedMin: 0
+                        scales: {
+                            x: {
+                                grid: { color: '#1e293b' },
+                                ticks: { color: '#64748b', maxTicksLimit: 8 }
+                            },
+                            y: {
+                                title: { display: true, text: 'Velocity (GB / day)', color: '#f59e0b' },
+                                grid: { color: '#334155' },
+                                ticks: { color: '#f59e0b' },
+                                suggestedMin: 0
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
         }
 
         async function triggerRefresh() {
@@ -995,9 +1003,9 @@
             }
         }
 
-        // Initial fetch and auto-refresh every 60 seconds
+        // Initial fetch and auto-refresh every 5 minutes
         fetchStatus();
-        setInterval(fetchStatus, 60000);
+        setInterval(fetchStatus, 300000);
     </script>
 </body>
 </html>

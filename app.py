@@ -64,8 +64,19 @@ def collect_cycle():
 def background_worker():
     """Background monitoring loop scheduled daily at DAILY_CHECK_TIME (e.g. 04:00 AM)."""
     logger.info(f"Background SSD wear monitor worker started (scheduled daily at {DAILY_CHECK_TIME})")
-    # Immediate initial collection pass on startup
-    collect_cycle()
+    
+    # Only record an initial snapshot on startup if the latest one is older than 1 hour
+    now = int(time.time())
+    drives = storage.get_all_drives()
+    needs_snapshot = False
+    for d in drives:
+        latest = storage.get_latest_snapshot(d["serial"])
+        if not latest or (now - latest["timestamp"]) > 3600:
+            needs_snapshot = True
+            break
+
+    if needs_snapshot or not drives:
+        collect_cycle()
 
     while scheduler_running:
         wait_seconds = get_seconds_until_next_run(DAILY_CHECK_TIME)
