@@ -108,6 +108,13 @@ async def serve_index():
         raise HTTPException(status_code=404, detail="Index file not found")
     return FileResponse(index_file)
 
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"])
+async def serve_favicon():
+    favicon_file = APP_DIR / "static" / "favicon.ico"
+    if not favicon_file.exists():
+        raise HTTPException(status_code=404, detail="Favicon not found")
+    return FileResponse(favicon_file)
+
 @app.get("/api/status")
 async def get_status():
     drives = storage.get_all_drives()
