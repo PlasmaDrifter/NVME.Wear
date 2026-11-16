@@ -13,8 +13,9 @@ CONFIG_FILE = DATA_DIR / "config.json"
 HOST = os.environ.get("SSD_TRACKER_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SSD_TRACKER_PORT", "8780"))
 
-# Monitoring interval in seconds (default: 3600 seconds / 1 hour)
-SAMPLE_INTERVAL_SECONDS = int(os.environ.get("SSD_TRACKER_INTERVAL", "3600"))
+# Monitoring schedule: daily at specified 24-hour time (default: 04:00 AM)
+DAILY_CHECK_TIME = os.environ.get("SSD_TRACKER_DAILY_TIME", "04:00")
+
 
 # Alert thresholds
 DEFAULT_WEAR_WARNING_PCT = 80.0

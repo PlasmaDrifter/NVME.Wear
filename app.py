@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import logging
 import threading
 import time
@@ -11,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import uvicorn
 
-from config import HOST, PORT, SAMPLE_INTERVAL_SECONDS, APP_DIR
+from config import HOST, PORT, DAILY_CHECK_TIME, APP_DIR
 from collector import SSDCollector
 from storage import Storage
 from analyzer import SSDAnalyzer
@@ -30,6 +31,26 @@ analyzer = SSDAnalyzer(storage)
 scheduler_running = True
 scheduler_thread: Optional[threading.Thread] = None
 
+def get_seconds_until_next_run(target_time_str: str) -> int:
+    """Calculates seconds until the next daily run at target_time_str (HH:MM)."""
+    try:
+        parts = target_time_str.strip().split(":")
+        target_h = int(parts[0])
+        target_m = int(parts[1]) if len(parts) > 1 else 0
+    except Exception:
+        target_h, target_m = 4, 0
+
+    now = datetime.datetime.now()
+    target = now.replace(hour=target_h, minute=target_m, second=0, microsecond=0)
+    if target <= now:
+        target += datetime.timedelta(days=1)
+    return int((target - now).total_seconds())
+
+def get_next_run_display(target_time_str: str) -> str:
+    secs = get_seconds_until_next_run(target_time_str)
+    next_dt = datetime.datetime.now() + datetime.timedelta(seconds=secs)
+    return next_dt.strftime("%Y-%m-%d %H:%M:%S")
+
 def collect_cycle():
     """Executes a single telemetry collection pass."""
     try:
@@ -41,18 +62,26 @@ def collect_cycle():
         logger.error(f"Error during collection pass: {e}")
 
 def background_worker():
-    """Background monitoring loop."""
-    logger.info("Background SSD wear monitor worker started")
-    # Immediate initial collection
+    """Background monitoring loop scheduled daily at DAILY_CHECK_TIME (e.g. 04:00 AM)."""
+    logger.info(f"Background SSD wear monitor worker started (scheduled daily at {DAILY_CHECK_TIME})")
+    # Immediate initial collection pass on startup
     collect_cycle()
 
     while scheduler_running:
-        for _ in range(SAMPLE_INTERVAL_SECONDS):
-            if not scheduler_running:
-                break
-            time.sleep(1)
+        wait_seconds = get_seconds_until_next_run(DAILY_CHECK_TIME)
+        next_dt_str = get_next_run_display(DAILY_CHECK_TIME)
+        logger.info(f"Next daily SSD wear check scheduled in {round(wait_seconds / 3600, 2)} hours (at {next_dt_str})")
+
+        while wait_seconds > 0 and scheduler_running:
+            sleep_step = min(wait_seconds, 30)
+            time.sleep(sleep_step)
+            wait_seconds -= sleep_step
+
         if scheduler_running:
+            logger.info("Executing scheduled daily SSD wear check...")
             collect_cycle()
+            # Brief sleep to advance past the trigger second
+            time.sleep(5)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -106,6 +135,11 @@ async def get_status():
             "total_tbw_written": round(total_tbw_written, 2),
             "highest_wear_pct": highest_wear_pct,
             "active_alerts_count": len(alerts),
+        },
+        "schedule": {
+            "mode": "daily",
+            "time": DAILY_CHECK_TIME,
+            "next_run": get_next_run_display(DAILY_CHECK_TIME)
         },
         "alerts": alerts,
         "timestamp": int(time.time()),

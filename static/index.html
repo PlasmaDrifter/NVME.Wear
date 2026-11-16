@@ -609,8 +609,8 @@
                 document.getElementById('summary-highest-drive-name').textContent = highestWearDrive.model + ' (' + highestWearDrive.device_node + ')';
             }
 
-            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            document.getElementById('summary-last-update').textContent = 'Last poll: ' + nowTime;
+            const nextRunText = data.schedule ? `Daily at ${data.schedule.time} (Next: ${data.schedule.next_run})` : 'Daily at 04:00';
+            document.getElementById('summary-last-update').textContent = nextRunText;
 
             // Render Alerts
             const alertsContainer = document.getElementById('alerts-container');
