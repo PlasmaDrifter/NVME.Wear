@@ -355,10 +355,10 @@
             text-overflow: ellipsis;
         }
 
-        /* Dual Charts Grid */
+        /* Stacked Charts (Above and Below) */
         .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 14px;
             margin-bottom: 16px;
         }
@@ -367,9 +367,9 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--card-radius);
-            padding: 14px 16px;
+            padding: 14px 18px;
             box-shadow: var(--shadow);
-            margin-bottom: 0;
+            width: 100%;
         }
 
         .chart-header {
