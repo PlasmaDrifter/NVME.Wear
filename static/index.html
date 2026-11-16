@@ -553,6 +553,24 @@
         </div>
     </div>
 
+    <!-- Dedicated Daily Write Velocity (Burn Rate) Section -->
+    <div class="chart-section" id="burn-rate-chart-section" style="margin-top: 24px;">
+        <div class="chart-header">
+            <div class="chart-title-area">
+                <h2 id="burn-chart-title">Daily Write Velocity (Burn Rate)</h2>
+                <p id="burn-chart-subtitle">Tracking flash NAND write intensity in GB / day over time</p>
+            </div>
+            <div>
+                <span id="burn-rate-badge" style="font-size: 13px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.15); padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                    Current Velocity: 0.0 GB/day
+                </span>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="burnRateChart"></canvas>
+        </div>
+    </div>
+
     <!-- Edit Rated TBW Modal -->
     <div class="modal-overlay" id="edit-modal">
         <div class="modal">
@@ -578,7 +596,8 @@
         let currentStatusData = null;
         let selectedSerial = null;
         let currentRange = '7d';
-        let chartInstance = null;
+        let wearChartInstance = null;
+        let burnChartInstance = null;
 
         function getWearColor(pct) {
             if (pct >= 90) return '#ef4444'; // Red
@@ -740,14 +759,22 @@
                 document.getElementById('chart-drive-title').textContent = titleText;
                 document.getElementById('chart-drive-subtitle').textContent = `Tracking cumulative TBW and wear percentage (${range})`;
 
-                renderChart(data.history);
+                document.getElementById('burn-chart-title').textContent = driveInfo ? `${driveInfo.model} Write Velocity (Burn Rate)` : 'Write Velocity (Burn Rate)';
+                document.getElementById('burn-chart-subtitle').textContent = `Daily write velocity in GB / day (${range})`;
+
+                const activeRate = data.active_burn_rate_gb_day || (driveInfo ? driveInfo.active_burn_rate_gb_day : 0);
+                const lifetimeRate = data.lifetime_burn_rate_gb_day || (driveInfo ? driveInfo.lifetime_burn_rate_gb_day : 0);
+                document.getElementById('burn-rate-badge').textContent = `Current: ${activeRate} GB/day | Lifetime Avg: ${lifetimeRate} GB/day`;
+
+                renderCharts(data.history, activeRate, lifetimeRate);
             } catch (err) {
                 console.error('Failed to load chart data:', err);
             }
         }
 
-        function renderChart(history) {
-            const ctx = document.getElementById('wearChart').getContext('2d');
+        function renderCharts(history, activeRate, lifetimeRate) {
+            const wearCtx = document.getElementById('wearChart').getContext('2d');
+            const burnCtx = document.getElementById('burnRateChart').getContext('2d');
             
             const labels = history.map(item => {
                 const date = new Date(item.timestamp * 1000);
@@ -759,12 +786,15 @@
 
             const wearData = history.map(item => item.percent_used);
             const tbwData = history.map(item => item.total_tbw);
+            const burnData = history.map(item => item.burn_rate_gb_day !== undefined ? item.burn_rate_gb_day : activeRate);
+            const avgData = history.map(() => lifetimeRate);
 
-            if (chartInstance) {
-                chartInstance.destroy();
+            // 1. Render Wear Progression Chart
+            if (wearChartInstance) {
+                wearChartInstance.destroy();
             }
 
-            chartInstance = new Chart(ctx, {
+            wearChartInstance = new Chart(wearCtx, {
                 type: 'line',
                 data: {
                     labels: labels,
@@ -794,16 +824,10 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: {
-                            labels: {
-                                color: '#94a3b8',
-                                font: { size: 12, weight: 600 }
-                            }
+                            labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
                         },
                         tooltip: {
                             backgroundColor: '#1e293b',
@@ -833,6 +857,74 @@
                             title: { display: true, text: 'Total TBW', color: '#a855f7' },
                             grid: { drawOnChartArea: false },
                             ticks: { color: '#a855f7' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Render Dedicated Daily Write Velocity (Burn Rate) Chart
+            if (burnChartInstance) {
+                burnChartInstance.destroy();
+            }
+
+            burnChartInstance = new Chart(burnCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Daily Write Velocity (GB/day)',
+                            data: burnData,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#f59e0b',
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'Lifetime Average (GB/day)',
+                            data: avgData,
+                            borderColor: '#94a3b8',
+                            backgroundColor: 'transparent',
+                            borderWidth: 1.5,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} GB/day`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#64748b', maxTicksLimit: 8 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Velocity (GB / day)', color: '#f59e0b' },
+                            grid: { color: '#334155' },
+                            ticks: { color: '#f59e0b' },
+                            suggestedMin: 0
                         }
                     }
                 }

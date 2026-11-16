@@ -198,10 +198,33 @@ async def get_drive_history(serial: str, range_filter: str = "7d"):
             pt
         ]
 
+    # Calculate burn rate (GB/day) for each historical data point
+    analysis = analyzer.analyze_drive(drive)
+    active_rate = analysis.get("active_burn_rate_gb_day", 0.0)
+    lifetime_rate = analysis.get("lifetime_burn_rate_gb_day", 0.0)
+
+    for i in range(len(history)):
+        if i == 0:
+            history[0]["burn_rate_gb_day"] = lifetime_rate
+        else:
+            prev = history[i - 1]
+            curr = history[i]
+            dt = curr["timestamp"] - prev["timestamp"]
+            if dt > 0:
+                delta_tbw = max(0.0, curr.get("total_tbw", 0.0) - prev.get("total_tbw", 0.0))
+                rate = round((delta_tbw * 1024.0) / (dt / 86400.0), 2)
+                if rate == 0 and dt < 3600:
+                    rate = prev.get("burn_rate_gb_day", active_rate)
+                curr["burn_rate_gb_day"] = rate
+            else:
+                curr["burn_rate_gb_day"] = prev.get("burn_rate_gb_day", active_rate)
+
     return {
         "serial": serial,
         "model": drive.get("model"),
         "range": range_filter,
+        "active_burn_rate_gb_day": active_rate,
+        "lifetime_burn_rate_gb_day": lifetime_rate,
         "history": history
     }
 
