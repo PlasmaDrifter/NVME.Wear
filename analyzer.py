@@ -1,3 +1,5 @@
+import shutil
+import subprocess
 import time
 from typing import Dict, List, Optional, Any
 from config import DEFAULT_WEAR_WARNING_PCT, DEFAULT_WEAR_CRITICAL_PCT, DEFAULT_SPARE_WARNING_PCT
@@ -7,6 +9,18 @@ class SSDAnalyzer:
 
     def __init__(self, storage):
         self.storage = storage
+
+    def _notify(self, severity: str, title: str, message: str):
+        """Sends native desktop notification if notify-send is installed."""
+        if shutil.which("notify-send"):
+            urgency = "critical" if severity == "critical" else "normal"
+            try:
+                subprocess.run(
+                    ["notify-send", "-u", urgency, "-a", "SSD Wear Tracker", title, message],
+                    check=False
+                )
+            except Exception:
+                pass
 
     def analyze_drive(self, drive_info: Dict[str, Any], latest_snapshot: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Performs analytical assessment on an SSD's current state and historical progression."""
@@ -121,26 +135,23 @@ class SSDAnalyzer:
     def _check_alerts(self, drive_info: Dict[str, Any], snapshot: Dict[str, Any], wear_pct: float, spare_pct: float, temp_c: float):
         serial = drive_info["serial"]
         model = drive_info.get("model", "SSD")
+        dev = drive_info.get("device_node", "")
 
         if wear_pct >= DEFAULT_WEAR_CRITICAL_PCT:
-            self.storage.save_alert(
-                serial, "critical",
-                f"{model} ({drive_info.get('device_node')}) has consumed {wear_pct}% of endurance (critical wear)."
-            )
+            msg = f"{model} ({dev}) has consumed {wear_pct}% of endurance (critical wear)."
+            if self.storage.save_alert(serial, "critical", msg):
+                self._notify("critical", "SSD Critical Wear Alert", msg)
         elif wear_pct >= DEFAULT_WEAR_WARNING_PCT:
-            self.storage.save_alert(
-                serial, "warning",
-                f"{model} ({drive_info.get('device_node')}) has reached {wear_pct}% wear level."
-            )
+            msg = f"{model} ({dev}) has reached {wear_pct}% wear level."
+            if self.storage.save_alert(serial, "warning", msg):
+                self._notify("warning", "SSD Wear Warning", msg)
 
         if spare_pct <= DEFAULT_SPARE_WARNING_PCT:
-            self.storage.save_alert(
-                serial, "critical",
-                f"{model} available spare reserve blocks dropped to {spare_pct}%."
-            )
+            msg = f"{model} ({dev}) available spare blocks dropped to {spare_pct}%."
+            if self.storage.save_alert(serial, "critical", msg):
+                self._notify("critical", "SSD Low Spare Blocks", msg)
 
         if temp_c >= 70.0:
-            self.storage.save_alert(
-                serial, "warning",
-                f"{model} temperature reached {temp_c} C."
-            )
+            msg = f"{model} ({dev}) temperature reached {temp_c} C."
+            if self.storage.save_alert(serial, "warning", msg):
+                self._notify("warning", "SSD High Temperature Alert", msg)

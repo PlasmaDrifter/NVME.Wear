@@ -171,7 +171,7 @@ class Storage:
             rows = cursor.fetchall()
             return [dict(row) for row in rows]
 
-    def save_alert(self, drive_serial: str, severity: str, message: str):
+    def save_alert(self, drive_serial: str, severity: str, message: str) -> bool:
         now = int(time.time())
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -181,13 +181,14 @@ class Storage:
                 WHERE drive_serial = ? AND message = ? AND acknowledged = 0 AND timestamp > ?
             """, (drive_serial, message, now - 86400))
             if cursor.fetchone():
-                return
+                return False
 
             cursor.execute("""
                 INSERT INTO alerts (drive_serial, timestamp, severity, message, acknowledged)
                 VALUES (?, ?, ?, ?, 0)
             """, (drive_serial, now, severity, message))
             conn.commit()
+            return True
 
     def get_active_alerts(self) -> List[Dict[str, Any]]:
         with self._get_conn() as conn:
