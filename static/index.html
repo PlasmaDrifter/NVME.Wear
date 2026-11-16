@@ -37,45 +37,47 @@
             background-color: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
-            padding: 24px 32px;
+            padding: 16px 24px;
+            max-width: 1480px;
+            margin: 0 auto;
         }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
-            padding-bottom: 16px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--border-color);
         }
 
         .header-title {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .header-title svg {
-            width: 32px;
-            height: 32px;
+            width: 26px;
+            height: 26px;
             fill: var(--accent-blue);
         }
 
         h1 {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
 
         .header-subtitle {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-secondary);
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .header-actions {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: center;
         }
 
@@ -83,14 +85,14 @@
             background-color: var(--bg-secondary);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
-            padding: 8px 16px;
+            padding: 6px 12px;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.2s ease;
         }
 
@@ -109,60 +111,60 @@
         }
 
         .btn svg {
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             fill: currentColor;
         }
 
         /* Summary Stats Cards */
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .summary-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--card-radius);
-            padding: 16px 20px;
+            padding: 10px 16px;
             box-shadow: var(--shadow);
         }
 
         .summary-label {
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: var(--text-secondary);
-            margin-bottom: 6px;
+            margin-bottom: 2px;
             font-weight: 600;
         }
 
         .summary-value {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: 700;
             color: var(--text-primary);
         }
 
         .summary-subtext {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         /* Alerts Area */
         .alerts-container {
-            margin-bottom: 24px;
+            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .alert-bar {
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -182,9 +184,9 @@
 
         /* Drive Cards Grid */
         .section-header {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 700;
-            margin-bottom: 16px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -192,16 +194,16 @@
 
         .drives-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-            gap: 20px;
-            margin-bottom: 32px;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
         }
 
         .drive-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--card-radius);
-            padding: 24px;
+            padding: 14px 16px;
             box-shadow: var(--shadow);
             position: relative;
             cursor: pointer;
@@ -222,15 +224,15 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 18px;
+            margin-bottom: 10px;
         }
 
         .drive-identity {
-            max-width: 65%;
+            max-width: 70%;
         }
 
         .drive-model {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
@@ -238,16 +240,16 @@
         }
 
         .drive-device-path {
-            font-size: 12px;
+            font-size: 11px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             color: var(--text-secondary);
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .drive-badge {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            padding: 4px 8px;
+            padding: 2px 6px;
             border-radius: 4px;
             background-color: #334155;
             color: #cbd5e1;
@@ -257,8 +259,8 @@
         /* Circular Gauge */
         .gauge-wrapper {
             position: relative;
-            width: 84px;
-            height: 84px;
+            width: 62px;
+            height: 62px;
             flex-shrink: 0;
         }
 
@@ -271,15 +273,15 @@
         .gauge-bg {
             fill: none;
             stroke: #334155;
-            stroke-width: 8;
+            stroke-width: 6;
         }
 
         .gauge-progress {
             fill: none;
-            stroke-width: 8;
+            stroke-width: 6;
             stroke-linecap: round;
-            stroke-dasharray: 226;
-            stroke-dashoffset: 226;
+            stroke-dasharray: 163.36;
+            stroke-dashoffset: 163.36;
             transition: stroke-dashoffset 0.8s ease, stroke 0.3s ease;
         }
 
@@ -292,12 +294,12 @@
         }
 
         .gauge-number {
-            font-size: 16px;
+            font-size: 13px;
             font-weight: 800;
         }
 
         .gauge-label {
-            font-size: 9px;
+            font-size: 8px;
             color: var(--text-muted);
             text-transform: uppercase;
             font-weight: 700;
@@ -308,8 +310,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
-            font-size: 13px;
+            padding: 3px 0;
+            font-size: 12px;
             border-bottom: 1px solid rgba(51, 65, 85, 0.4);
         }
 
@@ -328,54 +330,64 @@
         }
 
         .projection-box {
-            margin-top: 16px;
-            padding: 10px 12px;
-            border-radius: 8px;
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
             background-color: #0f172a;
             border: 1px solid var(--border-color);
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .projection-title {
             font-weight: 700;
             color: var(--text-secondary);
-            margin-bottom: 2px;
+            margin-bottom: 1px;
             text-transform: uppercase;
-            font-size: 10px;
+            font-size: 9px;
             letter-spacing: 0.5px;
         }
 
         .projection-desc {
             color: var(--text-primary);
             font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* Detail Chart Section */
+        /* Dual Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
         .chart-section {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--card-radius);
-            padding: 24px;
+            padding: 14px 16px;
             box-shadow: var(--shadow);
-            margin-bottom: 32px;
+            margin-bottom: 0;
         }
 
         .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
         }
 
         .chart-title-area h2 {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 700;
         }
 
         .chart-title-area p {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-secondary);
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .time-filters {
@@ -390,8 +402,8 @@
             background: none;
             border: none;
             color: var(--text-secondary);
-            padding: 6px 12px;
-            font-size: 12px;
+            padding: 4px 8px;
+            font-size: 11px;
             font-weight: 600;
             cursor: pointer;
             border-radius: 4px;
@@ -406,7 +418,7 @@
 
         .chart-container {
             position: relative;
-            height: 320px;
+            height: 220px;
             width: 100%;
         }
 
@@ -535,39 +547,41 @@
 
     <div class="drives-grid" id="drives-grid"></div>
 
-    <div class="chart-section" id="chart-section">
-        <div class="chart-header">
-            <div class="chart-title-area">
-                <h2 id="chart-drive-title">Drive Wear & TBW Progression</h2>
-                <p id="chart-drive-subtitle">Historical endurance telemetry</p>
+    <!-- Dual Charts Side-by-Side Grid -->
+    <div class="charts-grid">
+        <div class="chart-section" id="chart-section">
+            <div class="chart-header">
+                <div class="chart-title-area">
+                    <h2 id="chart-drive-title">Drive Wear & TBW Progression</h2>
+                    <p id="chart-drive-subtitle">Historical endurance telemetry</p>
+                </div>
+                <div class="time-filters">
+                    <button class="time-filter-btn" data-range="24h" onclick="setTimeFilter('24h')">24h</button>
+                    <button class="time-filter-btn active" data-range="7d" onclick="setTimeFilter('7d')">7d</button>
+                    <button class="time-filter-btn" data-range="30d" onclick="setTimeFilter('30d')">30d</button>
+                    <button class="time-filter-btn" data-range="all" onclick="setTimeFilter('all')">All</button>
+                </div>
             </div>
-            <div class="time-filters">
-                <button class="time-filter-btn" data-range="24h" onclick="setTimeFilter('24h')">24 Hours</button>
-                <button class="time-filter-btn active" data-range="7d" onclick="setTimeFilter('7d')">7 Days</button>
-                <button class="time-filter-btn" data-range="30d" onclick="setTimeFilter('30d')">30 Days</button>
-                <button class="time-filter-btn" data-range="all" onclick="setTimeFilter('all')">All Time</button>
+            <div class="chart-container">
+                <canvas id="wearChart"></canvas>
             </div>
         </div>
-        <div class="chart-container">
-            <canvas id="wearChart"></canvas>
-        </div>
-    </div>
 
-    <!-- Dedicated Daily Write Velocity (Burn Rate) Section -->
-    <div class="chart-section" id="burn-rate-chart-section" style="margin-top: 24px;">
-        <div class="chart-header">
-            <div class="chart-title-area">
-                <h2 id="burn-chart-title">Daily Write Velocity (Burn Rate)</h2>
-                <p id="burn-chart-subtitle">Tracking flash NAND write intensity in GB / day over time</p>
+        <div class="chart-section" id="burn-rate-chart-section">
+            <div class="chart-header">
+                <div class="chart-title-area">
+                    <h2 id="burn-chart-title">Daily Write Velocity (Burn Rate)</h2>
+                    <p id="burn-chart-subtitle">Flash write intensity in GB / day</p>
+                </div>
+                <div>
+                    <span id="burn-rate-badge" style="font-size: 11px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.15); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        0.0 GB/day
+                    </span>
+                </div>
             </div>
-            <div>
-                <span id="burn-rate-badge" style="font-size: 13px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.15); padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">
-                    Current Velocity: 0.0 GB/day
-                </span>
+            <div class="chart-container">
+                <canvas id="burnRateChart"></canvas>
             </div>
-        </div>
-        <div class="chart-container">
-            <canvas id="burnRateChart"></canvas>
         </div>
     </div>
 
@@ -662,8 +676,8 @@
                 card.onclick = () => selectDrive(d.serial);
 
                 const wearColor = getWearColor(d.percent_used);
-                const circleRadius = 36;
-                const circumference = 2 * Math.PI * circleRadius; // ~226.2
+                const circleRadius = 26;
+                const circumference = 2 * Math.PI * circleRadius; // ~163.36
                 const offset = circumference - (Math.min(100, d.percent_used) / 100) * circumference;
 
                 card.innerHTML = `
@@ -673,9 +687,9 @@
                             <div class="drive-device-path">${d.device_node} &bull; ${d.interface} &bull; ${d.capacity_gb} GB</div>
                         </div>
                         <div class="gauge-wrapper">
-                            <svg class="gauge-svg" viewBox="0 0 84 84">
-                                <circle class="gauge-bg" cx="42" cy="42" r="${circleRadius}"></circle>
-                                <circle class="gauge-progress" cx="42" cy="42" r="${circleRadius}"
+                            <svg class="gauge-svg" viewBox="0 0 64 64">
+                                <circle class="gauge-bg" cx="32" cy="32" r="${circleRadius}"></circle>
+                                <circle class="gauge-progress" cx="32" cy="32" r="${circleRadius}"
                                     style="stroke: ${wearColor}; stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};"></circle>
                             </svg>
                             <div class="gauge-text">
@@ -707,14 +721,13 @@
                     </div>
 
                     <div class="projection-box">
-                        <div class="projection-title">Lifespan Projection</div>
-                        <div class="projection-desc">${d.projected_lifespan_text}</div>
-                    </div>
-
-                    <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
-                        <button class="btn" style="padding: 4px 8px; font-size: 11px;" onclick="event.stopPropagation(); openEditModal('${d.serial}', '${d.model.replace(/'/g, "\\'")}', ${d.rated_tbw})">
-                            Adjust Rated TBW
-                        </button>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="projection-title">Lifespan Projection</span>
+                            <button class="btn" style="padding: 1px 6px; font-size: 10px; height: 18px;" onclick="event.stopPropagation(); openEditModal('${d.serial}', '${d.model.replace(/'/g, "\\'")}', ${d.rated_tbw})">
+                                Edit TBW
+                            </button>
+                        </div>
+                        <div class="projection-desc" title="${d.projected_lifespan_text}">${d.projected_lifespan_text}</div>
                     </div>
                 `;
                 grid.appendChild(card);
