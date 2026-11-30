@@ -96,8 +96,11 @@ class SSDCollector:
         # Call SmartGetAttributes
         try:
             attrs = nvme_ctrl.SmartGetAttributes({})
-        except Exception:
-            attrs = {}
+        except Exception as e:
+            raise ValueError(f"UDisks2 SmartGetAttributes failed for NVMe {drive_path}: {e}")
+
+        if not attrs:
+            raise ValueError(f"UDisks2 returned empty SMART attributes for NVMe {drive_path}")
 
         percent_used = int(attrs.get("percent_used", 0))
         # Remaining endurance: 0 to 100% (can drop below 0 if percent_used > 100)
@@ -148,8 +151,8 @@ class SSDCollector:
 
         try:
             attrs_list = ata_iface.SmartGetAttributes({})
-        except Exception:
-            attrs_list = []
+        except Exception as e:
+            raise ValueError(f"UDisks2 SmartGetAttributes failed for ATA {drive_path}: {e}")
 
         attrs_dict = {}
         for item in attrs_list:
@@ -165,6 +168,9 @@ class SSDCollector:
                 "worst": worst,
                 "raw": raw,
             }
+
+        if not attrs_dict:
+            raise ValueError(f"UDisks2 returned no ATA SMART attributes for {drive_path}")
 
         # Attribute 177: wear-leveling-count (normalized 100 -> 0)
         # Attribute 231: ssd-life-left / endurance remaining
@@ -252,3 +258,183 @@ class SSDCollector:
         except Exception as e:
             logger.warning(f"SmartUpdate failed for {drive_path}: {e}")
             return False
+
+    @staticmethod
+    def _format_smart_attribute(attr_id: int, name: str, raw: int, unit_type: int) -> str:
+        """Formats raw SMART attribute values into clear human-readable readings."""
+        # 1. Temperature (milli-Kelvin or temperature attribute)
+        if unit_type == 4 or "temperature" in name:
+            if raw > 100_000:
+                c = round((raw / 1000.0) - 273.15, 1)
+            elif raw > 0:
+                c = float(raw)
+            else:
+                c = 0.0
+            f = round((c * 9.0 / 5.0) + 32.0, 1)
+            return f"{c} °C ({f} °F)"
+
+        # 2. Milliseconds / Power-On Time
+        if unit_type == 2 or attr_id == 9:
+            if raw > 10_000_000_000:
+                hrs = raw // (1000 * 3600)
+            elif raw > 10_000_000:
+                hrs = raw // 3600
+            else:
+                hrs = raw
+            years = round(hrs / (24.0 * 365.25), 1)
+            return f"{hrs:,} hrs ({years} yrs)"
+
+        # 3. Sectors (reallocated, pending, uncorrectable)
+        if unit_type == 3 or attr_id in (5, 196, 197, 198):
+            return f"{raw:,} sectors"
+
+        # 4. Total LBAs written / read (Data volumes)
+        if attr_id in (241, 242) or unit_type == 7:
+            # In libatasmart: pretty_value = raw_48bit * 65536 * 512 / 1000000
+            # To recover actual bytes:
+            actual_bytes = int(raw * 1_000_000 / 65536)
+            tb = round(actual_bytes / (1024 ** 4), 1)
+            if tb >= 1000:
+                pb = round(tb / 1024.0, 2)
+                return f"{pb} PB ({raw:,} LBAs)"
+            return f"{tb} TB ({raw:,} LBAs)"
+
+        # 5. General counts and cycles
+        return f"{raw:,}"
+
+    def discover_and_collect_hdds(self) -> List[Dict[str, Any]]:
+        """Scans the system for spinning mechanical hard drives and collects SMART telemetry."""
+        managed_objects = self.obj_manager.GetManagedObjects()
+        block_devices = self._get_root_block_devices(managed_objects)
+        hdd_list = []
+
+        for drive_path, ifaces in managed_objects.items():
+            if "org.freedesktop.UDisks2.Drive" not in ifaces or "org.freedesktop.UDisks2.Drive.Ata" not in ifaces:
+                continue
+
+            drive_iface = ifaces["org.freedesktop.UDisks2.Drive"]
+            rot_rate = drive_iface.get("RotationRate", -1)
+            # Only include spinning hard drives
+            if rot_rate <= 0:
+                continue
+
+            model = drive_iface.get("Model", "Unknown")
+            serial = drive_iface.get("Serial", "").strip()
+            revision = drive_iface.get("Revision", "").strip()
+            vendor = drive_iface.get("Vendor", "").strip()
+
+            block_info = block_devices.get(drive_path, {})
+            device_node = block_info.get("device", "N/A")
+            size_bytes = block_info.get("size", drive_iface.get("Size", 0))
+
+            try:
+                drive_proxy = self.bus.get("org.freedesktop.UDisks2", drive_path)
+                ata_iface = drive_proxy["org.freedesktop.UDisks2.Drive.Ata"]
+
+                try:
+                    attrs_list = ata_iface.SmartGetAttributes({})
+                except Exception:
+                    attrs_list = []
+
+                smart_attributes = []
+                attrs_dict = {}
+                for item in attrs_list:
+                    attr_id = int(item[0])
+                    name = str(item[1])
+                    val = int(item[3])
+                    worst = int(item[4])
+                    thresh = int(item[5])
+                    raw = int(item[6])
+                    unit_type = int(item[7]) if len(item) > 7 else 0
+                    human_reading = self._format_smart_attribute(attr_id, name, raw, unit_type)
+                    attr_obj = {
+                        "id": attr_id,
+                        "name": name,
+                        "value": val,
+                        "worst": worst,
+                        "threshold": thresh,
+                        "raw": raw,
+                        "unit_type": unit_type,
+                        "pretty": human_reading,
+                        "human_readable": human_reading,
+                        "status": "Failing" if (thresh > 0 and val <= thresh) else ("Warning" if attr_id in (5, 197, 198) and raw > 0 else "Good")
+                    }
+                    smart_attributes.append(attr_obj)
+                    attrs_dict[attr_id] = attr_obj
+
+                smart_attributes.sort(key=lambda x: x["id"])
+
+                # Power on hours
+                poh_sec = int(getattr(ata_iface, "SmartPowerOnSeconds", 0))
+                if poh_sec > 0:
+                    poh = poh_sec // 3600
+                else:
+                    poh_raw = int(attrs_dict.get(9, {}).get("raw", 0))
+                    if poh_raw > 10_000_000_000:
+                        poh = poh_raw // (1000 * 3600)
+                    elif poh_raw > 10_000_000:
+                        poh = poh_raw // 3600
+                    else:
+                        poh = poh_raw
+
+                # Temperature
+                kelvin_temp = float(getattr(ata_iface, "SmartTemperature", 0.0))
+                temp_c = round(kelvin_temp - 273.15, 1) if kelvin_temp > 0 else 0.0
+                if temp_c <= 0 and 194 in attrs_dict:
+                    raw_temp = attrs_dict[194]["raw"]
+                    if raw_temp > 100_000:
+                        temp_c = round((raw_temp / 1000.0) - 273.15, 1)
+                    elif raw_temp < 150:
+                        temp_c = float(raw_temp)
+
+                reallocated_sectors = attrs_dict.get(5, {}).get("raw", 0)
+                pending_sectors = attrs_dict.get(197, {}).get("raw", 0)
+                uncorrectable_sectors = attrs_dict.get(198, {}).get("raw", 0)
+                spin_retry_count = attrs_dict.get(10, {}).get("raw", 0)
+                crc_errors = attrs_dict.get(199, {}).get("raw", 0)
+                power_cycles = attrs_dict.get(12, {}).get("raw", 0)
+                load_cycles = attrs_dict.get(193, {}).get("raw", 0)
+                raw_read_errors = attrs_dict.get(1, {}).get("raw", 0)
+                start_stop_count = attrs_dict.get(4, {}).get("raw", 0)
+
+                failing = getattr(ata_iface, "SmartFailing", False)
+
+                if failing or (reallocated_sectors > 10) or (pending_sectors > 0) or (uncorrectable_sectors > 0):
+                    smart_status = "Warning" if not failing else "Failing"
+                else:
+                    smart_status = "Healthy"
+
+                hdd_list.append({
+                    "drive_path": drive_path,
+                    "device_node": device_node,
+                    "model": model,
+                    "serial": serial,
+                    "revision": revision,
+                    "vendor": vendor,
+                    "size_bytes": size_bytes,
+                    "capacity_gb": round(size_bytes / (1024 ** 3), 1),
+                    "capacity_tb": round(size_bytes / (1024 ** 4), 2),
+                    "rotation_rate": rot_rate,
+                    "interface": "SATA",
+                    "is_ssd": False,
+                    "smart_status": smart_status,
+                    "smart_failing": failing,
+                    "temperature_c": temp_c,
+                    "power_on_hours": poh,
+                    "power_on_years": round(poh / (24.0 * 365.25), 2),
+                    "power_cycles": power_cycles,
+                    "load_cycles": load_cycles,
+                    "start_stop_count": start_stop_count,
+                    "reallocated_sectors": reallocated_sectors,
+                    "pending_sectors": pending_sectors,
+                    "uncorrectable_sectors": uncorrectable_sectors,
+                    "spin_retry_count": spin_retry_count,
+                    "crc_errors": crc_errors,
+                    "raw_read_errors": raw_read_errors,
+                    "smart_attributes": smart_attributes,
+                })
+            except Exception as e:
+                logger.warning(f"Failed to collect HDD SMART metrics for {model} ({drive_path}): {e}")
+
+        hdd_list.sort(key=lambda x: x.get("device_node", ""))
+        return hdd_list

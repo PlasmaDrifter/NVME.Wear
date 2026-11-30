@@ -1,8 +1,12 @@
+import json
+import logging
 import sqlite3
 import time
 from typing import Dict, List, Optional, Any
 from pathlib import Path
 from config import DB_PATH, KNOWN_TBW_RATINGS
+
+logger = logging.getLogger("ssd_wear_tracker")
 
 class Storage:
     """SQLite storage manager for SSD telemetry, historical samples, and alerts."""
@@ -68,12 +72,28 @@ class Storage:
                     acknowledged INTEGER DEFAULT 0
                 )
             """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS hdd_status (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    data_json TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL
+                )
+            """)
             conn.commit()
 
     def save_drive_and_snapshot(self, data: Dict[str, Any]):
         """Persists drive details and a new point-in-time snapshot."""
         serial = data.get("serial")
         if not serial:
+            return
+
+        written_bytes = data.get("total_bytes_written", 0)
+        latest = self.get_latest_snapshot(serial)
+
+        # Safety Guard: Never record a corrupt 0-byte snapshot if previous valid data exists
+        if written_bytes <= 0 and latest and latest.get("total_bytes_written", 0) > 0:
+            logger.warning(f"Rejected invalid 0-byte snapshot for {serial} (previous: {latest.get('total_bytes_written')} bytes)")
             return
 
         now = int(time.time())
@@ -107,26 +127,51 @@ class Storage:
                     last_seen = excluded.last_seen
             """, (serial, model, device_node, interface, size_bytes, default_tbw, now, now))
 
-            cursor.execute("""
-                INSERT INTO snapshots (
-                    drive_serial, timestamp, percent_used, endurance_remaining_pct,
-                    total_bytes_written, total_tbw, total_bytes_read, total_tbr,
-                    temperature_c, power_on_hours, avail_spare_pct, reallocated_sectors, smart_status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                serial, now,
-                data.get("percent_used", 0.0),
-                data.get("endurance_remaining_pct", 100.0),
-                data.get("total_bytes_written", 0),
-                data.get("total_tbw", 0.0),
-                data.get("total_bytes_read", 0),
-                data.get("total_tbr", 0.0),
-                data.get("temperature_c", 0.0),
-                data.get("power_on_hours", 0),
-                data.get("avail_spare_pct", 100.0),
-                data.get("reallocated_sectors", 0),
-                data.get("smart_status", "Healthy")
-            ))
+            latest = self.get_latest_snapshot(serial)
+            if latest and (now - latest.get("timestamp", 0)) < 1800:
+                cursor.execute("""
+                    UPDATE snapshots SET
+                        percent_used = ?, endurance_remaining_pct = ?,
+                        total_bytes_written = ?, total_tbw = ?, total_bytes_read = ?, total_tbr = ?,
+                        temperature_c = ?, power_on_hours = ?, avail_spare_pct = ?, reallocated_sectors = ?, smart_status = ?,
+                        timestamp = ?
+                    WHERE id = ?
+                """, (
+                    data.get("percent_used", 0.0),
+                    data.get("endurance_remaining_pct", 100.0),
+                    data.get("total_bytes_written", 0),
+                    data.get("total_tbw", 0.0),
+                    data.get("total_bytes_read", 0),
+                    data.get("total_tbr", 0.0),
+                    data.get("temperature_c", 0.0),
+                    data.get("power_on_hours", 0),
+                    data.get("avail_spare_pct", 100.0),
+                    data.get("reallocated_sectors", 0),
+                    data.get("smart_status", "Healthy"),
+                    now,
+                    latest["id"]
+                ))
+            else:
+                cursor.execute("""
+                    INSERT INTO snapshots (
+                        drive_serial, timestamp, percent_used, endurance_remaining_pct,
+                        total_bytes_written, total_tbw, total_bytes_read, total_tbr,
+                        temperature_c, power_on_hours, avail_spare_pct, reallocated_sectors, smart_status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    serial, now,
+                    data.get("percent_used", 0.0),
+                    data.get("endurance_remaining_pct", 100.0),
+                    data.get("total_bytes_written", 0),
+                    data.get("total_tbw", 0.0),
+                    data.get("total_bytes_read", 0),
+                    data.get("total_tbr", 0.0),
+                    data.get("temperature_c", 0.0),
+                    data.get("power_on_hours", 0),
+                    data.get("avail_spare_pct", 100.0),
+                    data.get("reallocated_sectors", 0),
+                    data.get("smart_status", "Healthy")
+                ))
             conn.commit()
 
     def get_all_drives(self) -> List[Dict[str, Any]]:
@@ -171,6 +216,22 @@ class Storage:
             rows = cursor.fetchall()
             return [dict(row) for row in rows]
 
+    def get_daily_history(self, serial: str, start_time: int = 0) -> List[Dict[str, Any]]:
+        """Returns at most one consolidated snapshot per calendar day (the day's latest reading)."""
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM snapshots 
+                WHERE id IN (
+                    SELECT MAX(id) FROM snapshots 
+                    WHERE drive_serial = ? AND timestamp >= ? 
+                    GROUP BY date(timestamp, 'unixepoch', 'localtime')
+                )
+                ORDER BY timestamp ASC
+            """, (serial, start_time))
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
     def save_alert(self, drive_serial: str, severity: str, message: str) -> bool:
         now = int(time.time())
         with self._get_conn() as conn:
@@ -208,3 +269,33 @@ class Storage:
             cursor = conn.cursor()
             cursor.execute("UPDATE alerts SET acknowledged = 1 WHERE id = ?", (alert_id,))
             conn.commit()
+
+    def save_hdds(self, hdds: List[Dict[str, Any]]):
+        """Persists the latest collected HDD telemetry and timestamps it."""
+        now = int(time.time())
+        for h in hdds:
+            h["last_updated"] = now
+        data_str = json.dumps(hdds)
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO hdd_status (id, data_json, updated_at)
+                VALUES (1, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    data_json = excluded.data_json,
+                    updated_at = excluded.updated_at
+            """, (data_str, now))
+            conn.commit()
+
+    def get_cached_hdds(self) -> List[Dict[str, Any]]:
+        """Retrieves cached HDD SMART telemetry without waking or querying drives."""
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT data_json FROM hdd_status WHERE id = 1")
+            row = cursor.fetchone()
+            if row and row["data_json"]:
+                try:
+                    return json.loads(row["data_json"])
+                except Exception:
+                    return []
+            return []

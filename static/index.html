@@ -9,105 +9,155 @@
     <script src="/static/chart.umd.min.js"></script>
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --bg-card-hover: #273548;
-            --border-color: #334155;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --accent-blue: #38bdf8;
-            --accent-green: #22c55e;
-            --accent-amber: #f59e0b;
-            --accent-red: #ef4444;
-            --accent-purple: #a855f7;
-            --card-radius: 12px;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+            --bg-canvas: #111318;
+            --bg-panel: #181b22;
+            --bg-subtle: #202530;
+            --bg-hover: #262c38;
+            --border-color: #262c38;
+            --border-hover: #374151;
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --accent-cyan: #88c0d0;
+            --accent-blue: #81a1c1;
+            --accent-green: #a3be8c;
+            --accent-amber: #ebcb8b;
+            --accent-red: #bf616a;
+            
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: var(--font-sans);
+            font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1;
+        }
+
+        ::selection {
+            background-color: #2b3342;
+            color: var(--text-primary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-canvas);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
         }
 
         body {
-            background-color: var(--bg-primary);
+            background-color: var(--bg-canvas);
             color: var(--text-primary);
             min-height: 100vh;
-            padding: 16px 24px;
+            padding: 8px 16px 16px 16px;
             max-width: 1480px;
             margin: 0 auto;
+            font-size: 14.5px;
+            line-height: 1.4;
         }
 
+        /* Top Command Header */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
+            margin-bottom: 0;
+            padding-bottom: 6px;
             border-bottom: 1px solid var(--border-color);
         }
 
-        .header-title {
+        .header-brand {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .header-title svg {
-            width: 26px;
-            height: 26px;
-            fill: var(--accent-blue);
+        .header-brand svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--accent-cyan);
+            flex-shrink: 0;
         }
 
         h1 {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            line-height: 1.2;
         }
 
         .header-subtitle {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 1px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-left: 8px;
+            padding-left: 8px;
+            border-left: 1px solid var(--border-color);
+            line-height: 1.2;
         }
 
         .header-actions {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             align-items: center;
         }
 
         .btn {
-            background-color: var(--bg-secondary);
+            background-color: var(--bg-panel);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 500;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .btn:hover {
-            background-color: var(--bg-card-hover);
-            border-color: var(--accent-blue);
+            background-color: var(--bg-hover);
+            border-color: var(--border-hover);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
         }
 
         .btn-primary {
-            background-color: #0284c7;
-            border-color: #0284c7;
+            background-color: var(--accent-cyan);
+            color: #111318;
+            border-color: var(--accent-cyan);
+            font-weight: 600;
         }
 
         .btn-primary:hover {
-            background-color: #0369a1;
+            background-color: #9cd4e3;
+            border-color: #9cd4e3;
         }
 
         .btn svg {
@@ -116,259 +166,309 @@
             fill: currentColor;
         }
 
-        /* Summary Stats Cards */
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
+        /* Tab Navigation */
+        .tab-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        .summary-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 10px 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .summary-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .tab-btn {
+            background-color: var(--bg-panel);
             color: var(--text-secondary);
-            margin-bottom: 2px;
+            border: 1px solid var(--border-color);
+            padding: 4px 12px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .tab-count-badge {
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: var(--font-mono);
             font-weight: 600;
         }
 
-        .summary-value {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-primary);
+        .tab-btn.active .tab-count-badge {
+            background-color: rgba(136, 192, 208, 0.2);
+            color: var(--accent-cyan);
         }
 
-        .summary-subtext {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 2px;
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
         }
 
         /* Alerts Area */
         .alerts-container {
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
+        }
+
+        .alerts-container:empty {
+            display: none;
+            margin: 0;
+            padding: 0;
         }
 
         .alert-bar {
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .alert-warning {
-            background-color: rgba(245, 158, 11, 0.15);
+            background-color: rgba(235, 203, 139, 0.12);
             border: 1px solid var(--accent-amber);
-            color: #fbbf24;
+            color: var(--accent-amber);
         }
 
         .alert-critical {
-            background-color: rgba(239, 68, 68, 0.15);
+            background-color: rgba(191, 97, 106, 0.12);
             border: 1px solid var(--accent-red);
-            color: #f87171;
+            color: var(--accent-red);
         }
 
-        /* Drive Cards Grid */
+        /* Section Headers */
         .section-header {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-size: 14.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            color: var(--text-primary);
         }
 
+        .section-header-meta {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Drives Grid (SSDs) */
         .drives-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 14px;
-            margin-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 10px;
         }
 
         .drive-card {
-            background-color: var(--bg-card);
+            background-color: var(--bg-panel);
             border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 14px 16px;
-            box-shadow: var(--shadow);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
             position: relative;
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
 
         .drive-card:hover {
-            transform: translateY(-2px);
-            border-color: #475569;
+            border-color: var(--border-hover);
+            background-color: #1b1e27;
         }
 
         .drive-card.selected {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 0 1px var(--accent-blue), var(--shadow);
+            border-color: var(--accent-cyan);
+            background-color: #1a1e28;
+            box-shadow: 0 0 0 1px var(--accent-cyan);
         }
 
         .drive-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 10px;
+            gap: 8px;
         }
 
         .drive-identity {
-            max-width: 70%;
+            max-width: 78%;
         }
 
         .drive-model {
-            font-size: 14px;
-            font-weight: 700;
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--text-primary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .drive-device-path {
-            font-size: 11px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-family: var(--font-mono);
             color: var(--text-secondary);
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
-        .drive-badge {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 4px;
-            background-color: #334155;
-            color: #cbd5e1;
-            text-transform: uppercase;
+        .bus-badge {
+            font-size: 12px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--accent-cyan);
         }
 
-        /* Circular Gauge */
-        .gauge-wrapper {
+        /* Linear Precision Endurance Meter */
+        .endurance-meter {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            background-color: #14161d;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 5px 8px;
+        }
+
+        .endurance-meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .endurance-meter-title {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .endurance-meter-pct {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+
+        .endurance-track {
+            height: 5px;
+            background-color: var(--bg-subtle);
+            border-radius: 3px;
+            overflow: hidden;
             position: relative;
-            width: 62px;
-            height: 62px;
-            flex-shrink: 0;
         }
 
-        .gauge-svg {
-            transform: rotate(-90deg);
-            width: 100%;
+        .endurance-fill {
             height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease;
         }
 
-        .gauge-bg {
-            fill: none;
-            stroke: #334155;
-            stroke-width: 6;
+        /* Metric Rows */
+        .metric-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
         }
 
-        .gauge-progress {
-            fill: none;
-            stroke-width: 6;
-            stroke-linecap: round;
-            stroke-dasharray: 163.36;
-            stroke-dashoffset: 163.36;
-            transition: stroke-dashoffset 0.8s ease, stroke 0.3s ease;
-        }
-
-        .gauge-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-        }
-
-        .gauge-number {
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .gauge-label {
-            font-size: 8px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-weight: 700;
-        }
-
-        /* Drive Metrics Table */
         .metric-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 3px 0;
-            font-size: 12px;
-            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+            padding: 2px 0;
+            font-size: 13.5px;
+            border-bottom: 1px solid rgba(38, 44, 56, 0.7);
         }
 
         .metric-row:last-child {
             border-bottom: none;
-            padding-bottom: 0;
         }
 
         .metric-name {
             color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 400;
         }
 
         .metric-val {
             font-weight: 600;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
         }
 
         .projection-box {
-            margin-top: 8px;
-            padding: 6px 10px;
-            border-radius: 6px;
-            background-color: #0f172a;
+            margin-top: 4px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            background-color: #14161d;
             border: 1px solid var(--border-color);
-            font-size: 11px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
         }
 
         .projection-title {
-            font-weight: 700;
             color: var(--text-secondary);
-            margin-bottom: 1px;
-            text-transform: uppercase;
-            font-size: 9px;
-            letter-spacing: 0.5px;
+            font-size: 12px;
+            font-weight: 500;
         }
 
         .projection-desc {
             color: var(--text-primary);
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 12px;
+            text-align: right;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
-        /* Stacked Charts (Above and Below) */
+        .projection-desc.exceeded {
+            color: var(--accent-amber);
+        }
+
+        /* Full-Width Stacked Charts (Velocity first, Endurance Progression below) */
         .charts-grid {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            margin-bottom: 16px;
+            gap: 12px;
+            margin-bottom: 12px;
+            width: 100%;
         }
 
         .chart-section {
-            background-color: var(--bg-card);
+            background-color: var(--bg-panel);
             border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-            padding: 14px 18px;
-            box-shadow: var(--shadow);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
             width: 100%;
         }
 
@@ -376,60 +476,242 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 4px;
         }
 
         .chart-title-area h2 {
-            font-size: 14px;
-            font-weight: 700;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-primary);
         }
 
         .chart-title-area p {
-            font-size: 11px;
+            font-size: 12px;
             color: var(--text-secondary);
-            margin-top: 1px;
+            margin-top: 0;
         }
 
         .time-filters {
             display: flex;
-            background-color: var(--bg-primary);
+            background-color: var(--bg-canvas);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2px;
+            border-radius: var(--radius-sm);
+            padding: 1px;
+            gap: 1px;
         }
 
         .time-filter-btn {
             background: none;
             border: none;
             color: var(--text-secondary);
-            padding: 4px 8px;
-            font-size: 11px;
-            font-weight: 600;
+            padding: 2px 7px;
+            font-size: 12px;
+            font-weight: 500;
             cursor: pointer;
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             transition: all 0.15s ease;
         }
 
-        .time-filter-btn.active {
-            background-color: var(--bg-card);
+        .time-filter-btn:hover {
             color: var(--text-primary);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .time-filter-btn.active {
+            background-color: var(--bg-panel);
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-color);
+            font-weight: 600;
         }
 
         .chart-container {
             position: relative;
-            height: 220px;
+            height: 265px;
             width: 100%;
         }
 
-        /* Modal */
+        /* Endurance Runway & Write Budget Dashboard */
+        .runway-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .runway-card {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 92px;
+        }
+
+        .runway-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .runway-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .runway-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* HDDs Grid & Inspector */
+        .hdds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .hdd-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hdd-card:hover {
+            border-color: var(--border-hover);
+            background-color: #1b1e27;
+        }
+
+        .hdd-card.selected {
+            border-color: var(--accent-cyan);
+            background-color: #1a1e28;
+            box-shadow: 0 0 0 1px var(--accent-cyan);
+        }
+
+        .hdd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(38, 44, 56, 0.7);
+            padding-bottom: 6px;
+        }
+
+        .hdd-identity {
+            max-width: 78%;
+        }
+
+        .hdd-model {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hdd-sub {
+            font-size: 12px;
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .status-healthy {
+            background-color: rgba(163, 190, 140, 0.15);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .status-warning {
+            background-color: rgba(235, 203, 139, 0.15);
+            border: 1px solid var(--accent-amber);
+            color: var(--accent-amber);
+        }
+
+        .status-failing {
+            background-color: rgba(191, 97, 106, 0.15);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .hdd-section-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+
+        /* SMART Inspector Table */
+        .smart-table-wrapper {
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-canvas);
+            overflow-x: auto;
+        }
+
+        .smart-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            text-align: left;
+        }
+
+        .smart-table th {
+            background-color: #141720;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .smart-table td {
+            padding: 4px 10px;
+            border-bottom: 1px solid rgba(38, 44, 56, 0.6);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+        }
+
+        .smart-table tr:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .smart-table tbody tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.015);
+        }
+
+        /* Edit Rated TBW Modal */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.7);
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(10, 12, 16, 0.75);
+            backdrop-filter: blur(2px);
             display: none;
             justify-content: center;
             align-items: center;
@@ -437,13 +719,12 @@
         }
 
         .modal {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-hover);
+            border-radius: var(--radius-lg);
             width: 440px;
             max-width: 90vw;
-            padding: 24px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            padding: 22px;
         }
 
         .modal-header {
@@ -451,11 +732,14 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .modal-header h3 {
             font-size: 18px;
-            font-weight: 700;
+            font-weight: 600;
+            color: var(--text-primary);
         }
 
         .form-group {
@@ -464,45 +748,46 @@
 
         .form-group label {
             display: block;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 14.5px;
+            font-weight: 500;
             color: var(--text-secondary);
             margin-bottom: 6px;
         }
 
         .form-control {
             width: 100%;
-            background-color: var(--bg-primary);
+            background-color: var(--bg-canvas);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: var(--radius-md);
             padding: 8px 12px;
             color: var(--text-primary);
-            font-size: 14px;
+            font-size: 15.5px;
+            font-family: var(--font-mono);
         }
 
         .form-control:focus {
             outline: none;
-            border-color: var(--accent-blue);
+            border-color: var(--accent-cyan);
         }
 
         .modal-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 12px;
-            margin-top: 24px;
+            gap: 10px;
+            margin-top: 20px;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="header-title">
+        <div class="header-brand">
             <svg viewBox="0 0 24 24">
                 <path d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4zm0 2h16v10H4V7zm2 2v2h3V9H6zm5 0v2h7V9h-7zm-5 4v2h3v-2H6zm5 0v2h7v-2h-7z"/>
             </svg>
-            <div>
+            <div style="display: flex; align-items: baseline;">
                 <h1>SSD Wear Tracker</h1>
-                <div class="header-subtitle">Real-time endurance, write velocities, and lifespan telemetry</div>
+                <span class="header-subtitle">Workstation Storage Telemetry</span>
             </div>
         </div>
         <div class="header-actions">
@@ -510,77 +795,112 @@
                 <svg viewBox="0 0 24 24">
                     <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
                 </svg>
-                <span id="refresh-text">Refresh Now</span>
+                <span id="refresh-text">Refresh</span>
             </button>
         </div>
     </header>
 
     <div class="alerts-container" id="alerts-container"></div>
 
-    <div class="summary-grid">
-        <div class="summary-card">
-            <div class="summary-label">Monitored Drives</div>
-            <div class="summary-value" id="summary-total-ssds">-</div>
-            <div class="summary-subtext" id="summary-capacity-subtext">- GB total capacity</div>
+    <!-- Navigation Tabs -->
+    <div class="tab-bar">
+        <button class="tab-btn active" id="tab-btn-ssd" onclick="switchMainTab('ssd')">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: currentColor;">
+                <path d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4zm0 2h16v10H4V7zm2 2v2h3V9H6zm5 0v2h7V9h-7zm-5 4v2h3v-2H6zm5 0v2h7v-2h-7z"/>
+            </svg>
+            <span>Solid-State Drives (SSDs)</span>
+            <span class="tab-count-badge" id="tab-count-ssd">-</span>
+        </button>
+        <button class="tab-btn" id="tab-btn-hdd" onclick="switchMainTab('hdd')">
+            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: currentColor;">
+                <path d="M6 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H6zm0 2h12v11H6V4zm6 13a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 1.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z"/>
+            </svg>
+            <span>Hard Drives (HDDs)</span>
+            <span class="tab-count-badge" id="tab-count-hdd">-</span>
+        </button>
+    </div>
+
+    <!-- SSD Tab Content -->
+    <div class="tab-content active" id="tab-content-ssd">
+        <div class="section-header">
+            <span>Connected Solid-State Drives</span>
+            <span class="section-header-meta" id="ssd-summary-meta">3 Drives Connected</span>
         </div>
-        <div class="summary-card">
-            <div class="summary-label">Cumulative Data Written</div>
-            <div class="summary-value" id="summary-total-tbw">- TB</div>
-            <div class="summary-subtext">Across all connected SSDs</div>
-        </div>
-        <div class="summary-card">
-            <div class="summary-label">Highest Wear Level</div>
-            <div class="summary-value" id="summary-highest-wear">- %</div>
-            <div class="summary-subtext" id="summary-highest-drive-name">Analyzing drives...</div>
-        </div>
-        <div class="summary-card">
-            <div class="summary-label">Telemetry Status</div>
-            <div class="summary-value" style="color: var(--accent-green);" id="summary-health-status">Healthy</div>
-            <div class="summary-subtext" id="summary-last-update">Last poll: Just now</div>
+
+        <div class="drives-grid" id="drives-grid"></div>
+
+        <!-- Main Dashboard View: Velocity Chart & Endurance Runway Dashboard -->
+        <div class="charts-grid">
+            <div class="chart-section" id="burn-rate-chart-section">
+                <div class="chart-header">
+                    <div class="chart-title-area">
+                        <h2 id="burn-chart-title">Daily Write Velocity (Burn Rate)</h2>
+                        <p id="burn-chart-subtitle">Moving average write velocity in GB / day</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span id="burn-rate-badge" style="font-size: 12px; font-weight: 600; font-family: var(--font-mono); background: rgba(20, 23, 32, 0.8); padding: 3px 10px; border-radius: 4px; border: 1px solid var(--border-color);">
+                            0.0 GB/day
+                        </span>
+                        <div class="time-filters">
+                            <button class="time-filter-btn active" data-range="7d" onclick="setTimeFilter('7d')">7d</button>
+                            <button class="time-filter-btn" data-range="14d" onclick="setTimeFilter('14d')">14d</button>
+                            <button class="time-filter-btn" data-range="30d" onclick="setTimeFilter('30d')">30d</button>
+                            <button class="time-filter-btn" data-range="all" onclick="setTimeFilter('all')">All</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="burnRateChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Endurance Runway & Write Budget Dashboard (Option 2) -->
+            <div class="chart-section" id="endurance-runway-section">
+                <div class="chart-header" style="margin-bottom: 6px;">
+                    <div class="chart-title-area">
+                        <h2 id="runway-drive-title">Endurance Runway & Write Budget</h2>
+                        <p id="runway-drive-subtitle">Lifespan projections, safe write allowances, and wear milestone targets</p>
+                    </div>
+                    <div id="runway-header-badge"></div>
+                </div>
+                <div class="runway-grid" id="runway-grid"></div>
+            </div>
         </div>
     </div>
 
-    <div class="section-header">
-        <span>Connected Solid-State Drives</span>
-        <span style="font-size: 12px; color: var(--text-secondary); font-weight: normal;">Click a drive card to view its endurance history chart</span>
-    </div>
-
-    <div class="drives-grid" id="drives-grid"></div>
-
-    <!-- Dual Charts Side-by-Side Grid -->
-    <div class="charts-grid">
-        <div class="chart-section" id="chart-section">
-            <div class="chart-header">
-                <div class="chart-title-area">
-                    <h2 id="chart-drive-title">Drive Wear & TBW Progression</h2>
-                    <p id="chart-drive-subtitle">Historical endurance telemetry</p>
-                </div>
-                <div class="time-filters">
-                    <button class="time-filter-btn" data-range="24h" onclick="setTimeFilter('24h')">24h</button>
-                    <button class="time-filter-btn active" data-range="7d" onclick="setTimeFilter('7d')">7d</button>
-                    <button class="time-filter-btn" data-range="30d" onclick="setTimeFilter('30d')">30d</button>
-                    <button class="time-filter-btn" data-range="all" onclick="setTimeFilter('all')">All</button>
-                </div>
-            </div>
-            <div class="chart-container">
-                <canvas id="wearChart"></canvas>
-            </div>
+    <!-- HDD Tab Content -->
+    <div class="tab-content" id="tab-content-hdd">
+        <div class="section-header">
+            <span>Mechanical Hard Drives (SATA HDDs)</span>
+            <span class="section-header-meta">Select a drive to inspect SMART attributes below</span>
         </div>
 
-        <div class="chart-section" id="burn-rate-chart-section">
-            <div class="chart-header">
+        <div class="hdds-grid" id="hdds-grid"></div>
+
+        <!-- Inline Full SMART Attributes Panel in Space Below -->
+        <div class="chart-section" id="hdd-smart-inspector">
+            <div class="chart-header" style="align-items: flex-start;">
                 <div class="chart-title-area">
-                    <h2 id="burn-chart-title">Daily Write Velocity (Burn Rate)</h2>
-                    <p id="burn-chart-subtitle">Flash write intensity in GB / day</p>
+                    <h2 id="hdd-smart-title" style="font-size: 16.5px; color: var(--text-primary);">SMART Diagnostic Attributes</h2>
+                    <p id="hdd-smart-subtitle" style="font-size: 14.5px; color: var(--text-secondary); margin-top: 2px;">Select an HDD above to view full attribute diagnostics</p>
                 </div>
-                <div>
-                    <span id="burn-rate-badge" style="font-size: 11px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.15); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.3);">
-                        0.0 GB/day
-                    </span>
-                </div>
+                <div id="hdd-smart-badge"></div>
             </div>
-            <div class="chart-container">
-                <canvas id="burnRateChart"></canvas>
+            <div class="smart-table-wrapper">
+                <table class="smart-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th>Attribute Name</th>
+                            <th style="width: 85px;">Current</th>
+                            <th style="width: 85px;">Worst</th>
+                            <th style="width: 85px;">Threshold</th>
+                            <th style="min-width: 170px;">Diagnostic Reading</th>
+                            <th style="width: 100px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hdd-smart-tbody"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -590,18 +910,18 @@
         <div class="modal">
             <div class="modal-header">
                 <h3>Adjust Rated TBW</h3>
-                <button class="btn" style="padding: 4px 8px;" onclick="closeModal()">✕</button>
+                <button class="btn" style="padding: 2px 8px; font-size: 13px;" onclick="closeModal()">✕</button>
             </div>
             <div class="form-group">
-                <label id="modal-drive-label">Crucial CT1000P3SSD8</label>
+                <label id="modal-drive-label">Target Drive</label>
                 <input type="number" class="form-control" id="modal-tbw-input" step="10" min="10">
-                <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
                     Manufacturer warranty rating in Terabytes Written (TBW). Used for calculating projected remaining lifespan.
                 </p>
             </div>
             <div class="modal-actions">
                 <button class="btn" onclick="closeModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="saveDriveSettings()">Save Settings</button>
+                <button class="btn btn-primary" onclick="saveDriveSettings()">Save Rating</button>
             </div>
         </div>
     </div>
@@ -609,15 +929,31 @@
     <script>
         let currentStatusData = null;
         let selectedSerial = null;
-        let currentRange = '7d';
-        let wearChartInstance = null;
+        let selectedHddSerial = null;
+        let currentRange = localStorage.getItem('ssd_tracker_range') || '7d';
         let burnChartInstance = null;
+        let activeTab = 'ssd';
 
         function getWearColor(pct) {
-            if (pct >= 90) return '#ef4444'; // Red
-            if (pct >= 80) return '#f59e0b'; // Amber
-            if (pct >= 50) return '#38bdf8'; // Blue
-            return '#22c55e'; // Green
+            if (pct >= 85) return '#bf616a'; // Crimson
+            if (pct >= 70) return '#ebcb8b'; // Birch Amber
+            if (pct >= 40) return '#81a1c1'; // Polar Blue
+            return '#a3be8c'; // Aurora Green
+        }
+
+        function switchMainTab(tab) {
+            activeTab = tab;
+            const btnSsd = document.getElementById('tab-btn-ssd');
+            const btnHdd = document.getElementById('tab-btn-hdd');
+            const contentSsd = document.getElementById('tab-content-ssd');
+            const contentHdd = document.getElementById('tab-content-hdd');
+
+            if (btnSsd && btnHdd && contentSsd && contentHdd) {
+                btnSsd.classList.toggle('active', tab === 'ssd');
+                btnHdd.classList.toggle('active', tab === 'hdd');
+                contentSsd.classList.toggle('active', tab === 'ssd');
+                contentHdd.classList.toggle('active', tab === 'hdd');
+            }
         }
 
         async function fetchStatus() {
@@ -633,19 +969,29 @@
         }
 
         function renderDashboard(data) {
-            // Update Summary Cards
-            document.getElementById('summary-total-ssds').textContent = data.summary.total_ssds;
-            document.getElementById('summary-capacity-subtext').textContent = data.summary.total_capacity_gb + ' GB total capacity';
-            document.getElementById('summary-total-tbw').textContent = data.summary.total_tbw_written.toFixed(1) + ' TB';
-            document.getElementById('summary-highest-wear').textContent = data.summary.highest_wear_pct.toFixed(1) + '%';
-            
-            const highestWearDrive = data.drives.reduce((max, d) => d.percent_used > (max?.percent_used || 0) ? d : max, null);
-            if (highestWearDrive) {
-                document.getElementById('summary-highest-drive-name').textContent = highestWearDrive.model + ' (' + highestWearDrive.device_node + ')';
+            // Update Tab Counts
+            if (document.getElementById('tab-count-ssd')) {
+                document.getElementById('tab-count-ssd').textContent = data.drives ? data.drives.length : 0;
+            }
+            if (document.getElementById('tab-count-hdd')) {
+                document.getElementById('tab-count-hdd').textContent = data.hdds ? data.hdds.length : 0;
             }
 
-            const nextRunText = data.schedule ? `Daily at ${data.schedule.time} (Next: ${data.schedule.next_run})` : 'Daily at 04:00';
-            document.getElementById('summary-last-update').textContent = nextRunText;
+            const ssdMeta = document.getElementById('ssd-summary-meta');
+            if (ssdMeta && data.summary) {
+                let totalRatedTbw = 0;
+                let totalTbw = 0;
+                let totalWearPctSum = 0;
+                (data.drives || []).forEach(d => {
+                    totalRatedTbw += (d.user_tbw_override || d.rated_tbw || 600.0);
+                    totalTbw += (d.total_tbw || 0);
+                    totalWearPctSum += (d.percent_used || 0);
+                });
+                const totalTbwPct = totalRatedTbw > 0 ? ((totalTbw / totalRatedTbw) * 100).toFixed(1) : 0;
+                const avgWear = (data.drives && data.drives.length > 0) ? (totalWearPctSum / data.drives.length).toFixed(1) : 0;
+                const total30dPace = data.summary.total_rolling_30d_rate_gb_day !== undefined ? `${data.summary.total_rolling_30d_rate_gb_day.toFixed(1)} GB/day` : 'N/A';
+                ssdMeta.textContent = `${data.summary.total_ssds} Drives · 30-Day Pace: ${total30dPace} · Total: ${totalTbwPct}% Written (${data.summary.total_tbw_written.toFixed(1)} / ${totalRatedTbw.toFixed(0)} TB) · ${avgWear}% Avg Wear`;
+            }
 
             // Render Alerts
             const alertsContainer = document.getElementById('alerts-container');
@@ -656,13 +1002,13 @@
                     alertDiv.className = `alert-bar alert-${alert.severity}`;
                     alertDiv.innerHTML = `
                         <span><strong>${alert.severity.toUpperCase()}:</strong> ${alert.message}</span>
-                        <button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="acknowledgeAlert(${alert.id})">Dismiss</button>
+                        <button class="btn" style="padding: 2px 8px; font-size: 12px;" onclick="acknowledgeAlert(${alert.id})">Dismiss</button>
                     `;
                     alertsContainer.appendChild(alertDiv);
                 });
             }
 
-            // Render Drive Cards
+            // Render SSD Drive Cards with Linear Gauges
             const grid = document.getElementById('drives-grid');
             grid.innerHTML = '';
 
@@ -672,62 +1018,77 @@
 
             data.drives.forEach(d => {
                 const card = document.createElement('div');
-                card.className = `drive-card ${d.serial === selectedSerial ? 'selected' : ''}`;
+                const isSelected = d.serial === selectedSerial;
+                card.className = `drive-card ${isSelected ? 'selected' : ''}`;
                 card.onclick = () => selectDrive(d.serial);
 
                 const wearColor = getWearColor(d.percent_used);
-                const circleRadius = 26;
-                const circumference = 2 * Math.PI * circleRadius; // ~163.36
-                const offset = circumference - (Math.min(100, d.percent_used) / 100) * circumference;
+                const lifespanText = (d.projected_lifespan_text || '')
+                    .replace('Endurance exceeded rated specification (operating past warranty threshold)', 'Exceeded rated TBW')
+                    .replace(' at current write rate', '');
+                const isExceeded = d.is_exceeded || d.projected_days_left === 0 || d.percent_used >= 100 || lifespanText.includes('Exceeded');
+
+                let trendBadge = '';
+                if (d.trend_direction === 'up') {
+                    trendBadge = `<span style="font-size: 11px; padding: 1px 6px; border-radius: 3px; background: rgba(235, 203, 139, 0.15); color: var(--accent-amber); border: 1px solid rgba(235, 203, 139, 0.35); font-weight: 600;" title="Write rate is higher than 30-day baseline">▲ ${d.trend_label || '+' + Math.abs(d.trend_pct) + '%'}</span>`;
+                } else if (d.trend_direction === 'down') {
+                    trendBadge = `<span style="font-size: 11px; padding: 1px 6px; border-radius: 3px; background: rgba(163, 190, 140, 0.15); color: var(--accent-green); border: 1px solid rgba(163, 190, 140, 0.35); font-weight: 600;" title="Write rate is lower than 30-day baseline">▼ ${d.trend_label || '-' + Math.abs(d.trend_pct) + '%'}</span>`;
+                } else {
+                    trendBadge = `<span style="font-size: 11px; padding: 1px 6px; border-radius: 3px; background: rgba(107, 114, 128, 0.15); color: var(--text-muted); border: 1px solid rgba(107, 114, 128, 0.35); font-weight: 600;" title="Write rate is steady">● Steady</span>`;
+                }
 
                 card.innerHTML = `
                     <div class="drive-top">
                         <div class="drive-identity">
                             <div class="drive-model" title="${d.model}">${d.model}</div>
-                            <div class="drive-device-path">${d.device_node} &bull; ${d.interface} &bull; ${d.capacity_gb} GB</div>
+                            <div class="drive-device-path">${d.device_node} &bull; ${d.capacity_gb} GB</div>
                         </div>
-                        <div class="gauge-wrapper">
-                            <svg class="gauge-svg" viewBox="0 0 64 64">
-                                <circle class="gauge-bg" cx="32" cy="32" r="${circleRadius}"></circle>
-                                <circle class="gauge-progress" cx="32" cy="32" r="${circleRadius}"
-                                    style="stroke: ${wearColor}; stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};"></circle>
-                            </svg>
-                            <div class="gauge-text">
-                                <div class="gauge-number" style="color: ${wearColor};">${d.percent_used}%</div>
-                                <div class="gauge-label">Wear</div>
-                            </div>
+                        <span class="bus-badge">${d.interface}</span>
+                    </div>
+
+                    <div class="endurance-meter">
+                        <div class="endurance-meter-header">
+                            <span class="endurance-meter-title">Flash endurance</span>
+                            <span class="endurance-meter-pct" style="color: ${wearColor};">${d.percent_used}% used (${d.endurance_remaining_pct}% remaining)</span>
+                        </div>
+                        <div class="endurance-track">
+                            <div class="endurance-fill" style="width: ${Math.min(100, d.percent_used)}%; background-color: ${wearColor};"></div>
                         </div>
                     </div>
 
-                    <div class="metric-row">
-                        <span class="metric-name">Endurance Remaining</span>
-                        <span class="metric-val" style="color: ${wearColor};">${d.endurance_remaining_pct}%</span>
-                    </div>
-                    <div class="metric-row">
-                        <span class="metric-name">Total Data Written (TBW)</span>
-                        <span class="metric-val">${d.total_tbw} / ${d.rated_tbw} TB (${d.pct_tbw_consumed}%)</span>
-                    </div>
-                    <div class="metric-row">
-                        <span class="metric-name">Write Velocity (Burn Rate)</span>
-                        <span class="metric-val">${d.active_burn_rate_gb_day} GB / day</span>
-                    </div>
-                    <div class="metric-row">
-                        <span class="metric-name">Operational Temp / POH</span>
-                        <span class="metric-val">${d.temperature_c} °C &bull; ${d.power_on_hours.toLocaleString()} hrs (${d.power_on_years} yrs)</span>
-                    </div>
-                    <div class="metric-row">
-                        <span class="metric-name">Available Spare Reserve</span>
-                        <span class="metric-val">${d.avail_spare_pct}%</span>
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <span class="metric-name">Total written</span>
+                            <span class="metric-val" style="color: var(--accent-cyan);">${d.pct_tbw_consumed}% <span style="font-size: 12px; font-weight: normal; color: var(--text-secondary);">(${d.total_tbw} / ${d.rated_tbw} TB)</span></span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Write velocity (burn rate)</span>
+                            <span class="metric-val" style="color: var(--accent-amber); display: inline-flex; align-items: center; gap: 6px;">
+                                ${d.active_burn_rate_gb_day} GB / day
+                                ${trendBadge}
+                            </span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">30-day rolling avg</span>
+                            <span class="metric-val" style="color: #88c0d0;">${d.rolling_30d_burn_rate_gb_day} GB / day</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Operating temperature</span>
+                            <span class="metric-val">${d.temperature_c} °C</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Power-on time</span>
+                            <span class="metric-val">${d.power_on_hours.toLocaleString()} h (${d.power_on_years} y)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Available spare blocks</span>
+                            <span class="metric-val">${d.avail_spare_pct}%</span>
+                        </div>
                     </div>
 
                     <div class="projection-box">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span class="projection-title">Lifespan Projection</span>
-                            <button class="btn" style="padding: 1px 6px; font-size: 10px; height: 18px;" onclick="event.stopPropagation(); openEditModal('${d.serial}', '${d.model.replace(/'/g, "\\'")}', ${d.rated_tbw})">
-                                Edit TBW
-                            </button>
-                        </div>
-                        <div class="projection-desc" title="${d.projected_lifespan_text}">${d.projected_lifespan_text}</div>
+                        <span class="projection-title">Lifespan projection</span>
+                        <span class="projection-desc ${isExceeded ? 'exceeded' : ''}">${lifespanText}</span>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -737,22 +1098,25 @@
             if (selectedSerial) {
                 loadChart(selectedSerial, currentRange);
             }
+
+            // Render HDDs
+            renderHdds(data.hdds);
         }
 
         function selectDrive(serial) {
             selectedSerial = serial;
-            document.querySelectorAll('.drive-card').forEach(el => el.classList.remove('selected'));
-            const cards = document.querySelectorAll('.drive-card');
-            currentStatusData.drives.forEach((d, idx) => {
-                if (d.serial === serial && cards[idx]) {
-                    cards[idx].classList.add('selected');
-                }
+            document.querySelectorAll('.drive-card').forEach((card, idx) => {
+                const d = currentStatusData?.drives?.[idx];
+                card.classList.toggle('selected', d && d.serial === serial);
             });
             loadChart(serial, currentRange);
         }
 
         function setTimeFilter(range) {
             currentRange = range;
+            try {
+                localStorage.setItem('ssd_tracker_range', range);
+            } catch (e) {}
             document.querySelectorAll('.time-filter-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-range') === range);
             });
@@ -768,122 +1132,78 @@
                 const data = await res.json();
 
                 const driveInfo = currentStatusData?.drives.find(d => d.serial === serial);
-                const titleText = driveInfo ? `${driveInfo.model} (${driveInfo.device_node}) Endurance History` : 'Endurance History';
-                document.getElementById('chart-drive-title').textContent = titleText;
-                document.getElementById('chart-drive-subtitle').textContent = `Tracking cumulative TBW and wear percentage (${range})`;
 
-                document.getElementById('burn-chart-title').textContent = driveInfo ? `${driveInfo.model} Write Velocity (Burn Rate)` : 'Write Velocity (Burn Rate)';
-                document.getElementById('burn-chart-subtitle').textContent = `Daily write velocity in GB / day (${range})`;
+                const recordedDays = data.recorded_days || data.history.length;
+                document.getElementById('burn-chart-title').textContent = driveInfo ? `${driveInfo.model} Write Velocity` : 'Write Velocity';
+                
+                let rangeDescription = `${range} window · ${recordedDays} days of data recorded`;
+                if (range === 'all') {
+                    if (data.earliest_date && data.latest_date) {
+                        rangeDescription = `All recorded history (${data.earliest_date} to ${data.latest_date} · ${recordedDays} days recorded)`;
+                    } else {
+                        rangeDescription = `All recorded history (${recordedDays} days of data)`;
+                    }
+                }
+                document.getElementById('burn-chart-subtitle').textContent = `Moving daily write velocity in GB / day (${rangeDescription})`;
 
                 const activeRate = data.active_burn_rate_gb_day || (driveInfo ? driveInfo.active_burn_rate_gb_day : 0);
                 const lifetimeRate = data.lifetime_burn_rate_gb_day || (driveInfo ? driveInfo.lifetime_burn_rate_gb_day : 0);
-                document.getElementById('burn-rate-badge').textContent = `Current: ${activeRate} GB/day | Lifetime Avg: ${lifetimeRate} GB/day`;
+                const rolling30dRate = data.rolling_30d_burn_rate_gb_day || (driveInfo ? driveInfo.rolling_30d_burn_rate_gb_day : lifetimeRate);
 
-                renderCharts(data.history, activeRate, lifetimeRate);
+                let trendPill = '';
+                const trendDir = data.trend_direction || driveInfo?.trend_direction;
+                const trendLbl = data.trend_label || driveInfo?.trend_label;
+                if (trendDir === 'up') {
+                    trendPill = `<span style="font-size: 11px; padding: 2px 7px; border-radius: 3px; background: rgba(235, 203, 139, 0.2); color: #ebcb8b; border: 1px solid rgba(235, 203, 139, 0.4); font-weight: 600; margin-left: 6px;">▲ ${trendLbl}</span>`;
+                } else if (trendDir === 'down') {
+                    trendPill = `<span style="font-size: 11px; padding: 2px 7px; border-radius: 3px; background: rgba(163, 190, 140, 0.2); color: #a3be8c; border: 1px solid rgba(163, 190, 140, 0.4); font-weight: 600; margin-left: 6px;">▼ ${trendLbl}</span>`;
+                } else if (trendDir === 'steady') {
+                    trendPill = `<span style="font-size: 11px; padding: 2px 7px; border-radius: 3px; background: rgba(107, 114, 128, 0.2); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.4); font-weight: 600; margin-left: 6px;">● ${trendLbl}</span>`;
+                }
+
+                document.getElementById('burn-rate-badge').innerHTML = 
+                    `<span style="color: #ebcb8b;">Current: ${activeRate} GB/day</span>` +
+                    trendPill +
+                    `<span style="color: #4b5563; margin: 0 5px;">&bull;</span>` +
+                    `<span style="color: #88c0d0;">30-Day: ${rolling30dRate} GB/day</span>` +
+                    `<span style="color: #4b5563; margin: 0 5px;">&bull;</span>` +
+                    `<span style="color: #f472b6;">Lifetime: ${lifetimeRate} GB/day</span>`;
+
+                renderVelocityChart(data.history, activeRate, lifetimeRate, rolling30dRate);
+                if (driveInfo) {
+                    renderRunwayDashboard(driveInfo, rolling30dRate, activeRate, lifetimeRate);
+                }
             } catch (err) {
                 console.error('Failed to load chart data:', err);
             }
         }
 
-        function renderCharts(history, activeRate, lifetimeRate) {
-            const wearCtx = document.getElementById('wearChart').getContext('2d');
+        function renderVelocityChart(history, activeRate, lifetimeRate, rolling30dRate) {
             const burnCtx = document.getElementById('burnRateChart').getContext('2d');
             
             const labels = history.map(item => {
+                if (item.date) {
+                    const [y, m, d] = item.date.split('-').map(Number);
+                    const dt = new Date(y, m - 1, d);
+                    return dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                }
                 const date = new Date(item.timestamp * 1000);
                 if (currentRange === '24h') {
                     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 }
-                return date.toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
             });
 
-            const wearData = history.map(item => item.percent_used);
-            const tbwData = history.map(item => item.total_tbw);
-            const burnData = history.map(item => item.burn_rate_gb_day !== undefined ? item.burn_rate_gb_day : activeRate);
+            const burnData = history.map(item => (item.burn_rate_gb_day !== undefined && item.burn_rate_gb_day !== null) ? item.burn_rate_gb_day : null);
+            const rolling30dData = history.map(item => (item.rolling_30d_burn_rate_gb_day !== undefined && item.rolling_30d_burn_rate_gb_day !== null) ? item.rolling_30d_burn_rate_gb_day : rolling30dRate);
             const avgData = history.map(() => lifetimeRate);
 
-            // 1. Render or Update Wear Progression Chart
-            if (wearChartInstance) {
-                wearChartInstance.data.labels = labels;
-                wearChartInstance.data.datasets[0].data = wearData;
-                wearChartInstance.data.datasets[1].data = tbwData;
-                wearChartInstance.update('none');
-            } else {
-                wearChartInstance = new Chart(wearCtx, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: 'Wear Used (%)',
-                                data: wearData,
-                                borderColor: '#38bdf8',
-                                backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                                borderWidth: 2,
-                                fill: true,
-                                tension: 0.2,
-                                yAxisID: 'yWear'
-                            },
-                            {
-                                label: 'Total Written (TBW)',
-                                data: tbwData,
-                                borderColor: '#a855f7',
-                                backgroundColor: 'transparent',
-                                borderWidth: 2,
-                                borderDash: [4, 4],
-                                tension: 0.2,
-                                yAxisID: 'yTBW'
-                            }
-                        ]
-                    },
-                    options: {
-                        animation: false,
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: { mode: 'index', intersect: false },
-                        plugins: {
-                            legend: {
-                                labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
-                            },
-                            tooltip: {
-                                backgroundColor: '#1e293b',
-                                titleColor: '#f8fafc',
-                                bodyColor: '#cbd5e1',
-                                borderColor: '#334155',
-                                borderWidth: 1
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: '#1e293b' },
-                                ticks: { color: '#64748b', maxTicksLimit: 8 }
-                            },
-                            yWear: {
-                                type: 'linear',
-                                position: 'left',
-                                title: { display: true, text: 'Wear Used (%)', color: '#38bdf8' },
-                                grid: { color: '#334155' },
-                                ticks: { color: '#38bdf8' },
-                                suggestedMin: 0,
-                                suggestedMax: 100
-                            },
-                            yTBW: {
-                                type: 'linear',
-                                position: 'right',
-                                title: { display: true, text: 'Total TBW', color: '#a855f7' },
-                                grid: { drawOnChartArea: false },
-                                ticks: { color: '#a855f7' }
-                            }
-                        }
-                    }
-                });
-            }
-
-            // 2. Render or Update Daily Write Velocity (Burn Rate) Chart
             if (burnChartInstance) {
                 burnChartInstance.data.labels = labels;
                 burnChartInstance.data.datasets[0].data = burnData;
-                burnChartInstance.data.datasets[1].data = avgData;
+                burnChartInstance.data.datasets[1].data = rolling30dData;
+                burnChartInstance.data.datasets[2].data = avgData;
+                burnChartInstance.data.datasets[2].borderColor = '#f472b6';
                 burnChartInstance.update('none');
             } else {
                 burnChartInstance = new Chart(burnCtx, {
@@ -892,23 +1212,32 @@
                         labels: labels,
                         datasets: [
                             {
-                                label: 'Daily Write Velocity (GB/day)',
+                                label: 'Daily write velocity (GB/day)',
                                 data: burnData,
-                                borderColor: '#f59e0b',
-                                backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                                borderWidth: 2.5,
+                                borderColor: '#ebcb8b',
+                                backgroundColor: 'rgba(235, 203, 139, 0.1)',
+                                borderWidth: 2,
                                 fill: true,
-                                tension: 0.25,
-                                pointBackgroundColor: '#f59e0b',
+                                tension: 0.2,
+                                pointBackgroundColor: '#ebcb8b',
                                 pointRadius: 3
                             },
                             {
-                                label: 'Lifetime Average (GB/day)',
+                                label: '30-day rolling average',
+                                data: rolling30dData,
+                                borderColor: '#88c0d0',
+                                backgroundColor: 'transparent',
+                                borderWidth: 1.8,
+                                borderDash: [6, 4],
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Lifetime average',
                                 data: avgData,
-                                borderColor: '#94a3b8',
+                                borderColor: '#f472b6',
                                 backgroundColor: 'transparent',
                                 borderWidth: 1.5,
-                                borderDash: [5, 5],
+                                borderDash: [3, 3],
                                 pointRadius: 0
                             }
                         ]
@@ -920,13 +1249,13 @@
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
                             legend: {
-                                labels: { color: '#94a3b8', font: { size: 12, weight: 600 } }
+                                labels: { color: '#9ca3af', font: { size: 12, weight: 500 }, boxWidth: 10, boxHeight: 10 }
                             },
                             tooltip: {
-                                backgroundColor: '#1e293b',
-                                titleColor: '#f8fafc',
-                                bodyColor: '#cbd5e1',
-                                borderColor: '#334155',
+                                backgroundColor: '#181b22',
+                                titleColor: '#f3f4f6',
+                                bodyColor: '#9ca3af',
+                                borderColor: '#262c38',
                                 borderWidth: 1,
                                 callbacks: {
                                     label: function(context) {
@@ -937,19 +1266,292 @@
                         },
                         scales: {
                             x: {
-                                grid: { color: '#1e293b' },
-                                ticks: { color: '#64748b', maxTicksLimit: 8 }
+                                grid: { color: '#202530' },
+                                ticks: { color: '#6b7280', maxTicksLimit: 6, font: { size: 11 } }
                             },
                             y: {
-                                title: { display: true, text: 'Velocity (GB / day)', color: '#f59e0b' },
-                                grid: { color: '#334155' },
-                                ticks: { color: '#f59e0b' },
+                                title: { display: true, text: 'Velocity (GB/day)', color: '#ebcb8b', font: { size: 12 } },
+                                grid: { color: '#202530' },
+                                ticks: { color: '#ebcb8b', font: { size: 11 } },
                                 suggestedMin: 0
                             }
                         }
                     }
                 });
             }
+        }
+
+        function renderRunwayDashboard(driveInfo, rolling30dRate, activeRate, lifetimeRate) {
+            const grid = document.getElementById('runway-grid');
+            if (!grid || !driveInfo) return;
+
+            const ratedTbw = driveInfo.user_tbw_override || driveInfo.rated_tbw || 600.0;
+            const totalTbw = driveInfo.total_tbw || 0;
+            const percentUsed = driveInfo.percent_used || 0;
+            const remainingTbw = Math.max(0, ratedTbw - totalTbw);
+            const isExceeded = remainingTbw <= 0 || percentUsed >= 100;
+            
+            const pace = (rolling30dRate > 0) ? rolling30dRate : ((activeRate > 0) ? activeRate : lifetimeRate);
+
+            document.getElementById('runway-drive-title').textContent = `${driveInfo.model} Endurance Runway & Write Budget`;
+            document.getElementById('runway-drive-subtitle').textContent = `Device: ${driveInfo.device_node} • Rated: ${ratedTbw} TBW • Written: ${totalTbw.toFixed(1)} TB (${((totalTbw / ratedTbw) * 100).toFixed(1)}%)`;
+
+            const badgeBox = document.getElementById('runway-header-badge');
+            if (badgeBox) {
+                const statusColor = isExceeded ? 'var(--accent-amber)' : 'var(--accent-green)';
+                const statusBg = isExceeded ? 'rgba(235, 203, 139, 0.15)' : 'rgba(163, 190, 140, 0.15)';
+                const statusText = isExceeded ? 'Operating in Over-Provision' : `${driveInfo.endurance_remaining_pct}% Remaining`;
+                badgeBox.innerHTML = `<span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusColor};">${statusText}</span>`;
+            }
+
+            // Card 1: Safe 5-Year Daily Write Allowance
+            let card1Val, card1Sub, card1Color = 'var(--accent-cyan)';
+            if (!isExceeded && remainingTbw > 0) {
+                const dailyAllowance5yr = (remainingTbw * 1024.0) / (5.0 * 365.25);
+                const pctOfAllowance = (pace / dailyAllowance5yr) * 100.0;
+                card1Val = `${dailyAllowance5yr.toFixed(1)} GB / day`;
+                if (pctOfAllowance < 75) {
+                    card1Sub = `Current pace is ${pace.toFixed(1)} GB/day (<span style="color: var(--accent-green); font-weight: 600;">${pctOfAllowance.toFixed(0)}% of safe budget</span>)`;
+                } else if (pctOfAllowance <= 100) {
+                    card1Sub = `Current pace is ${pace.toFixed(1)} GB/day (<span style="color: var(--accent-amber); font-weight: 600;">${pctOfAllowance.toFixed(0)}% of safe budget</span>)`;
+                } else {
+                    card1Sub = `Current pace is ${pace.toFixed(1)} GB/day (<span style="color: var(--accent-red); font-weight: 600;">Exceeds 5yr budget</span>)`;
+                }
+            } else {
+                card1Val = `Exceeded TBW`;
+                card1Sub = `Drive has written ${totalTbw.toFixed(1)} TB (${((totalTbw / ratedTbw) * 100).toFixed(0)}% of rated ${ratedTbw} TBW)`;
+                card1Color = 'var(--accent-amber)';
+            }
+
+            // Card 2: Next 1% Wear Milestone Countdown
+            let card2Val, card2Sub;
+            const onePctGb = (ratedTbw * 1024.0) / 100.0;
+            if (pace > 0.05) {
+                const daysToNextPct = Math.round(onePctGb / pace);
+                if (daysToNextPct >= 365) {
+                    card2Val = `~${(daysToNextPct / 365.25).toFixed(1)} Years`;
+                } else if (daysToNextPct >= 60) {
+                    card2Val = `~${Math.round(daysToNextPct / 30.4)} Months`;
+                } else {
+                    card2Val = `~${daysToNextPct} Days`;
+                }
+                const nextPctTarget = Math.min(100, Math.floor(percentUsed) + 1);
+                card2Sub = `Target: ${nextPctTarget}% wear (+${(onePctGb / 1024.0).toFixed(1)} TB written at current pace)`;
+            } else {
+                card2Val = `Virtually Indefinite`;
+                card2Sub = `Negligible write activity detected`;
+            }
+
+            // Card 3: Warranty Endurance Horizon
+            let card3Val, card3Sub;
+            if (!isExceeded && remainingTbw > 0 && pace > 0.05) {
+                const totalDaysLeft = Math.round((remainingTbw * 1024.0) / pace);
+                if (totalDaysLeft >= 365) {
+                    card3Val = `~${(totalDaysLeft / 365.25).toFixed(1)} Years`;
+                } else {
+                    card3Val = `~${totalDaysLeft} Days`;
+                }
+                card3Sub = `${remainingTbw.toFixed(1)} TB remaining allowance until ${ratedTbw} TBW`;
+            } else if (isExceeded) {
+                card3Val = `Past Rated Warranty`;
+                card3Sub = `Operating normally beyond manufacturer endurance specification`;
+            } else {
+                card3Val = `Virtually Indefinite`;
+                card3Sub = `${remainingTbw.toFixed(1)} TB remaining under warranty`;
+            }
+
+            // Card 4: Flash Spare Blocks & Integrity
+            const availSpare = driveInfo.avail_spare_pct !== undefined ? driveInfo.avail_spare_pct : 100;
+            const spareColor = availSpare >= 50 ? 'var(--accent-green)' : (availSpare >= 20 ? 'var(--accent-amber)' : 'var(--accent-red)');
+            const card4Val = `${availSpare}% Spare Blocks`;
+            const card4Sub = `SMART Status: <strong style="color: var(--accent-green);">${driveInfo.smart_status || 'Healthy'}</strong> • 0 Retired Sectors`;
+
+            grid.innerHTML = `
+                <div class="runway-card">
+                    <div class="runway-label">
+                        <span>Safe Daily Write Budget (5-Yr)</span>
+                        <span style="color: ${card1Color};">●</span>
+                    </div>
+                    <div class="runway-value" style="color: ${card1Color};">${card1Val}</div>
+                    <div class="runway-sub">${card1Sub}</div>
+                </div>
+
+                <div class="runway-card">
+                    <div class="runway-label">
+                        <span>Next 1% Wear Milestone</span>
+                        <span style="color: var(--accent-cyan);">●</span>
+                    </div>
+                    <div class="runway-value" style="color: var(--accent-cyan);">${card2Val}</div>
+                    <div class="runway-sub">${card2Sub}</div>
+                </div>
+
+                <div class="runway-card">
+                    <div class="runway-label">
+                        <span>Warranty Endurance Horizon</span>
+                        <span style="color: var(--accent-blue);">●</span>
+                    </div>
+                    <div class="runway-value" style="color: var(--accent-blue);">${card3Val}</div>
+                    <div class="runway-sub">${card3Sub}</div>
+                </div>
+
+                <div class="runway-card">
+                    <div class="runway-label">
+                        <span>Flash Reserve & Health</span>
+                        <span style="color: ${spareColor};">●</span>
+                    </div>
+                    <div class="runway-value" style="color: ${spareColor};">${card4Val}</div>
+                    <div class="runway-sub">${card4Sub}</div>
+                </div>
+            `;
+        }
+
+        // Render Mechanical HDDs
+        function renderHdds(hdds) {
+            const grid = document.getElementById('hdds-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            if (!hdds || hdds.length === 0) {
+                grid.innerHTML = '<div style="color: var(--text-secondary); font-size: 14.5px; padding: 24px; text-align: center;">No mechanical spinning hard drives detected.</div>';
+                return;
+            }
+
+            if (!selectedHddSerial && hdds.length > 0) {
+                selectedHddSerial = hdds[0].serial;
+            }
+
+            hdds.forEach(hdd => {
+                const card = document.createElement('div');
+                const isSelected = hdd.serial === selectedHddSerial;
+                card.className = `hdd-card ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => selectHdd(hdd.serial);
+
+                const isHealthy = hdd.smart_status === 'Healthy';
+                const statusClass = isHealthy ? 'status-healthy' : (hdd.smart_failing ? 'status-failing' : 'status-warning');
+                const reallocColor = hdd.reallocated_sectors > 0 ? 'var(--accent-red)' : 'var(--text-primary)';
+                const pendingColor = hdd.pending_sectors > 0 ? 'var(--accent-amber)' : 'var(--text-primary)';
+
+                card.innerHTML = `
+                    <div class="hdd-top">
+                        <div class="hdd-identity">
+                            <div class="hdd-model" title="${hdd.model}">${hdd.model}</div>
+                            <div class="hdd-sub">${hdd.device_node} &bull; ${hdd.capacity_tb} TB (${hdd.capacity_gb.toLocaleString()} GB) &bull; ${hdd.rotation_rate} RPM</div>
+                        </div>
+                        <span class="status-badge ${statusClass}">${hdd.smart_status}</span>
+                    </div>
+
+                    <div class="metric-list">
+                        <div class="hdd-section-title">Operational telemetry</div>
+                        <div class="metric-row">
+                            <span class="metric-name">Temperature</span>
+                            <span class="metric-val">${hdd.temperature_c} °C</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Power-on time</span>
+                            <span class="metric-val">${hdd.power_on_hours.toLocaleString()} h (${hdd.power_on_years} y)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Power / load cycles</span>
+                            <span class="metric-val">${hdd.power_cycles.toLocaleString()} cycles &bull; ${hdd.load_cycles.toLocaleString()} loads</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Start-stop count</span>
+                            <span class="metric-val">${hdd.start_stop_count.toLocaleString()}</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-list">
+                        <div class="hdd-section-title">Critical SMART diagnostics</div>
+                        <div class="metric-row">
+                            <span class="metric-name">Reallocated sectors (ID 5)</span>
+                            <span class="metric-val" style="color: ${reallocColor};">${hdd.reallocated_sectors}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Current pending sectors (ID 197)</span>
+                            <span class="metric-val" style="color: ${pendingColor};">${hdd.pending_sectors}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Offline uncorrectable (ID 198)</span>
+                            <span class="metric-val">${hdd.uncorrectable_sectors}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">Spin retry count (ID 10)</span>
+                            <span class="metric-val">${hdd.spin_retry_count}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-name">UDMA CRC error count (ID 199)</span>
+                            <span class="metric-val">${hdd.crc_errors}</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(38, 44, 56, 0.7); text-align: right;">
+                        <span class="hdd-select-hint" style="font-size: 13.5px; font-weight: 500; color: ${isSelected ? 'var(--accent-cyan)' : 'var(--text-secondary)'};">
+                            ${isSelected ? 'Inspecting SMART attributes below ↓' : 'Click to inspect SMART attributes below'}
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            if (selectedHddSerial) {
+                displayHddSmartTable(selectedHddSerial);
+            }
+        }
+
+        function selectHdd(serial) {
+            selectedHddSerial = serial;
+            document.querySelectorAll('.hdd-card').forEach((card, idx) => {
+                const hdd = currentStatusData?.hdds?.[idx];
+                const isSelected = hdd && hdd.serial === serial;
+                card.classList.toggle('selected', isSelected);
+                const hint = card.querySelector('.hdd-select-hint');
+                if (hint) {
+                    hint.textContent = isSelected ? 'Inspecting SMART attributes below ↓' : 'Click to inspect SMART attributes below';
+                    hint.style.color = isSelected ? 'var(--accent-cyan)' : 'var(--text-secondary)';
+                }
+            });
+            displayHddSmartTable(serial);
+        }
+
+        function displayHddSmartTable(serial) {
+            if (!currentStatusData || !currentStatusData.hdds) return;
+            const hdd = currentStatusData.hdds.find(h => h.serial === serial);
+            if (!hdd) return;
+
+            const updatedStr = hdd.last_updated ? ` • Updated: ${new Date(hdd.last_updated * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}` : '';
+            document.getElementById('hdd-smart-title').textContent = `${hdd.model} (${hdd.device_node}) — SMART Attributes (${hdd.smart_attributes.length})`;
+            document.getElementById('hdd-smart-subtitle').textContent = `Serial: ${hdd.serial} • Capacity: ${hdd.capacity_tb} TB • ${hdd.rotation_rate} RPM • Temperature: ${hdd.temperature_c} °C • Status: ${hdd.smart_status}${updatedStr}`;
+
+            const badgeBox = document.getElementById('hdd-smart-badge');
+            if (badgeBox) {
+                const isHealthy = hdd.smart_status === 'Healthy';
+                const statusClass = isHealthy ? 'status-healthy' : (hdd.smart_failing ? 'status-failing' : 'status-warning');
+                badgeBox.innerHTML = `<span class="status-badge ${statusClass}">${hdd.smart_status}</span>`;
+            }
+
+            const tbody = document.getElementById('hdd-smart-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            hdd.smart_attributes.forEach(attr => {
+                const tr = document.createElement('tr');
+                const isWarn = attr.status === 'Warning' || attr.status === 'Failing';
+                const statusBadge = `<span style="font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 3px; background-color: ${isWarn ? 'rgba(191, 97, 106, 0.2)' : 'rgba(163, 190, 140, 0.15)'}; color: ${isWarn ? 'var(--accent-red)' : 'var(--accent-green)'};">${attr.status}</span>`;
+
+                const reading = attr.human_readable || attr.pretty || attr.raw;
+                const rawTooltip = `Raw value: ${attr.raw}`;
+
+                tr.innerHTML = `
+                    <td style="color: var(--text-secondary);">${attr.id}</td>
+                    <td style="font-family: inherit; font-weight: 500; color: var(--text-primary);">${attr.name}</td>
+                    <td style="color: var(--text-secondary);">${attr.value}</td>
+                    <td style="color: var(--text-muted);">${attr.worst}</td>
+                    <td style="color: var(--text-muted);">${attr.threshold}</td>
+                    <td style="font-weight: 600; color: var(--text-primary);"><span title="${rawTooltip}">${reading}</span></td>
+                    <td>${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
         async function triggerRefresh() {
@@ -969,7 +1571,7 @@
                 console.error('Refresh failed:', err);
             } finally {
                 btn.disabled = false;
-                text.textContent = 'Refresh Now';
+                text.textContent = 'Refresh';
             }
         }
 
@@ -1016,9 +1618,21 @@
             }
         }
 
-        // Initial fetch and auto-refresh every 5 minutes
+        // Sync active filter button with saved currentRange from localStorage
+        document.querySelectorAll('.time-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-range') === currentRange);
+        });
+
+        // Check URL parameter or hash for initial tab selection (?tab=hdd or #hdd)
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialTab = urlParams.get('tab') || window.location.hash.replace('#', '');
+        if (initialTab === 'hdd' || initialTab === 'ssd') {
+            switchMainTab(initialTab);
+        }
+
+        // Initial fetch and calm UI sync every 1 hour (drives update on scheduled daily pass or manual refresh)
         fetchStatus();
-        setInterval(fetchStatus, 300000);
+        setInterval(fetchStatus, 3600000);
     </script>
 </body>
 </html>

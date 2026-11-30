@@ -13,7 +13,8 @@ CONFIG_FILE = DATA_DIR / "config.json"
 HOST = os.environ.get("SSD_TRACKER_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SSD_TRACKER_PORT", "8780"))
 
-# Monitoring schedule: daily at specified 24-hour time (default: 04:00 AM)
+# Monitoring schedule: periodic interval in hours (default: 6 hours)
+CHECK_INTERVAL_HOURS = int(os.environ.get("SSD_TRACKER_INTERVAL_HOURS", "6"))
 DAILY_CHECK_TIME = os.environ.get("SSD_TRACKER_DAILY_TIME", "04:00")
 
 

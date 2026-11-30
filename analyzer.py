@@ -49,9 +49,19 @@ class SSDAnalyzer:
         lifetime_gb_per_hour = (total_bytes_written / (1024 ** 3)) / lifetime_hours
         lifetime_gb_per_day = lifetime_gb_per_hour * 24.0
 
-        # 2. Windowed recent write velocities (last 24 hours, last 7 days)
-        snapshots_24h = self.storage.get_history(serial, start_time=now - 86400)
-        snapshots_7d = self.storage.get_history(serial, start_time=now - (7 * 86400))
+        # 2. Windowed recent write velocities (last 24 hours, last 7 days, last 30 days)
+        # Discard any corrupted 0-byte snapshots if drive has valid write history
+        def valid_snapshots(snaps):
+            if not snaps:
+                return []
+            has_positive = any(s.get("total_bytes_written", 0) > 0 for s in snaps)
+            if has_positive:
+                return [s for s in snaps if s.get("total_bytes_written", 0) > 0]
+            return snaps
+
+        snapshots_24h = valid_snapshots(self.storage.get_history(serial, start_time=now - 86400))
+        snapshots_7d = valid_snapshots(self.storage.get_history(serial, start_time=now - (7 * 86400)))
+        snapshots_30d = valid_snapshots(self.storage.get_history(serial, start_time=now - (30 * 86400)))
 
         recent_gb_per_day = None
         if len(snapshots_24h) >= 2:
@@ -60,16 +70,58 @@ class SSDAnalyzer:
             time_delta_sec = last_s["timestamp"] - first_s["timestamp"]
             if time_delta_sec > 1800: # at least 30 min of data
                 bytes_delta = max(0, last_s["total_bytes_written"] - first_s["total_bytes_written"])
-                recent_gb_per_day = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+                calc_rate = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+                # Physical hardware sanity check: Max theoretical 4-lane PCIe 4.0 is ~7 GB/s (~604,800 GB/day)
+                if calc_rate < 600000:
+                    recent_gb_per_day = calc_rate
         elif len(snapshots_7d) >= 2:
             first_s = snapshots_7d[0]
             last_s = snapshots_7d[-1]
             time_delta_sec = last_s["timestamp"] - first_s["timestamp"]
             if time_delta_sec > 3600:
                 bytes_delta = max(0, last_s["total_bytes_written"] - first_s["total_bytes_written"])
-                recent_gb_per_day = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+                calc_rate = round((bytes_delta / (1024 ** 3)) * (86400.0 / time_delta_sec), 2)
+                if calc_rate < 600000:
+                    recent_gb_per_day = calc_rate
+
+        rolling_30d_gb_day = None
+        if len(snapshots_30d) >= 2:
+            first_30 = snapshots_30d[0]
+            last_30 = snapshots_30d[-1]
+            td_30 = last_30["timestamp"] - first_30["timestamp"]
+            if td_30 > 1800:
+                b_delta_30 = max(0, last_30["total_bytes_written"] - first_30["total_bytes_written"])
+                calc_rate_30 = round((b_delta_30 / (1024 ** 3)) * (86400.0 / td_30), 2)
+                if calc_rate_30 < 600000:
+                    rolling_30d_gb_day = calc_rate_30
+
+        if rolling_30d_gb_day is None:
+            rolling_30d_gb_day = recent_gb_per_day if recent_gb_per_day is not None else round(lifetime_gb_per_day, 2)
 
         active_burn_rate_gb_day = recent_gb_per_day if recent_gb_per_day is not None else round(lifetime_gb_per_day, 2)
+
+        # Trend comparison: Active write pace vs 30-day rolling baseline
+        trend_direction = "steady"
+        trend_pct = 0.0
+        trend_delta = round(active_burn_rate_gb_day - rolling_30d_gb_day, 2)
+        if rolling_30d_gb_day > 0.05:
+            trend_pct = round(((active_burn_rate_gb_day - rolling_30d_gb_day) / rolling_30d_gb_day) * 100.0, 1)
+            if trend_pct > 10.0:
+                trend_direction = "up"
+            elif trend_pct < -10.0:
+                trend_direction = "down"
+            else:
+                trend_direction = "steady"
+        elif active_burn_rate_gb_day > 1.0:
+            trend_direction = "up"
+            trend_pct = 100.0
+
+        if trend_direction == "up":
+            trend_label = f"+{abs(trend_pct):.0f}% vs 30d avg"
+        elif trend_direction == "down":
+            trend_label = f"-{abs(trend_pct):.0f}% vs 30d avg"
+        else:
+            trend_label = "Steady vs 30d avg"
 
         # 3. Lifespan projections
         remaining_tbw = max(0.0, rated_tbw - total_tbw)
@@ -80,7 +132,7 @@ class SSDAnalyzer:
 
         if endurance_remaining_pct <= 0 or (rated_tbw > 0 and total_tbw >= rated_tbw):
             projected_days_left = 0
-            projected_lifespan_text = "Endurance exceeded rated specification (operating past warranty threshold)"
+            projected_lifespan_text = "Exceeded rated TBW"
         elif active_burn_rate_gb_day > 0.01:
             # Estimate remaining days based on remaining rated TBW
             remaining_gb = remaining_tbw * 1024.0
@@ -92,15 +144,15 @@ class SSDAnalyzer:
 
             parts = []
             if years > 0:
-                parts.append(f"{years} year{'s' if years != 1 else ''}")
+                parts.append(f"{years} yr{'s' if years != 1 else ''}")
             if months > 0 and years < 5:
-                parts.append(f"{months} month{'s' if months != 1 else ''}")
+                parts.append(f"{months} mo{'s' if months != 1 else ''}")
             if years == 0 and months == 0:
                 parts.append(f"{days} day{'s' if days != 1 else ''}")
 
-            projected_lifespan_text = f"~{' '.join(parts)} remaining at current write rate"
+            projected_lifespan_text = f"~{' '.join(parts)} remaining"
         else:
-            projected_lifespan_text = "Endurance life is virtually indefinite at negligible write rate"
+            projected_lifespan_text = "Virtually indefinite"
 
         # 4. Check for alerts
         self._check_alerts(drive_info, latest_snapshot, percent_used, avail_spare, temp_c)
@@ -125,9 +177,15 @@ class SSDAnalyzer:
             "power_on_days": round(poh / 24.0, 1),
             "power_on_years": round(poh / 8760.0, 2),
             "active_burn_rate_gb_day": active_burn_rate_gb_day,
+            "rolling_30d_burn_rate_gb_day": rolling_30d_gb_day,
             "lifetime_burn_rate_gb_day": round(lifetime_gb_per_day, 2),
+            "trend_direction": trend_direction,
+            "trend_pct": trend_pct,
+            "trend_delta_gb_day": trend_delta,
+            "trend_label": trend_label,
             "projected_days_left": projected_days_left,
             "projected_lifespan_text": projected_lifespan_text,
+            "is_exceeded": projected_days_left == 0,
             "smart_status": latest_snapshot.get("smart_status", "Healthy"),
             "last_updated": latest_snapshot.get("timestamp"),
         }
