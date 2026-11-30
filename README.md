@@ -43,32 +43,6 @@ A local, lightweight storage telemetry monitor and dark web dashboard for tracki
 
 ---
 
-## Directory Structure
-
-```
-ssd-wear-tracker/
-├── app.py                      # FastAPI web application, scheduler, and REST API
-├── collector.py                # UDisks2 D-Bus collector for NVMe SSDs, SATA SSDs, and HDDs
-├── storage.py                  # SQLite database manager for drives, snapshots, and alerts
-├── analyzer.py                 # Write burn rate, 30-day trends, and lifespan projection engine
-├── config.py                   # Dynamic configuration, interval settings, and TBW database
-├── requirements.txt            # Python dependencies
-├── start.sh                    # Manual foreground launch script
-├── stop.sh                     # Service stopping script
-├── install.sh                  # Systemd user service installer
-├── uninstall.sh                # Systemd user service uninstaller
-├── ssd-wear-tracker.service    # Systemd user service unit definition
-├── screenshots/                # Dashboard interface screenshots
-└── static/
-    ├── index.html              # Responsive web dashboard UI
-    ├── chart.umd.min.js        # Offline Chart.js library
-    ├── favicon.svg             # SVG vector brand icon
-    ├── favicon.png             # PNG raster icon
-    └── favicon.ico             # Desktop and browser favicon
-```
-
----
-
 ## Quick Start
 
 ### 1. Manual Launch
