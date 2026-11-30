@@ -1,39 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#1e293b" />
-    </linearGradient>
-    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#22c55e" />
-    </linearGradient>
-    <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#334155" />
-      <stop offset="100%" stop-color="#1e293b" />
-    </linearGradient>
-  </defs>
-
-  <!-- Background Canvas -->
-  <rect width="64" height="64" rx="14" fill="url(#bgGrad)" stroke="#334155" stroke-width="2" />
-
-  <!-- Outer Endurance Gauge Track -->
-  <circle cx="32" cy="32" r="24" fill="none" stroke="#334155" stroke-width="4" stroke-dasharray="115 150" stroke-linecap="round" transform="rotate(135 32 32)" />
-
-  <!-- Active Health / Wear Indicator Arc (Cyan-to-Green) -->
-  <circle cx="32" cy="32" r="24" fill="none" stroke="url(#gaugeGrad)" stroke-width="4" stroke-dasharray="85 150" stroke-linecap="round" transform="rotate(135 32 32)" />
-
-  <!-- SSD Drive Body (M.2 / SATA Hybrid Minimalist Icon) -->
-  <rect x="22" y="18" width="20" height="28" rx="3" fill="url(#chipGrad)" stroke="#38bdf8" stroke-width="1.8" />
-
-  <!-- SSD Controller / Flash Memory Die -->
-  <rect x="26" y="22" width="12" height="10" rx="1.5" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.2" />
-
-  <!-- Drive Connection Pins / Edge Connector -->
-  <rect x="25" y="42" width="3" height="4" rx="0.5" fill="#38bdf8" />
-  <rect x="30" y="42" width="4" height="4" rx="0.5" fill="#38bdf8" />
-  <rect x="36" y="42" width="3" height="4" rx="0.5" fill="#38bdf8" />
-
-  <!-- Activity Status Indicator Dot -->
-  <circle cx="32" cy="37" r="1.5" fill="#22c55e" />
+  <!-- Solid Pitch Black Squircle -->
+  <rect width="64" height="64" rx="14" fill="#000000" stroke="#475569" stroke-width="2" />
+  
+  <!-- Outer Wear Gauge Track -->
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#1f2937" stroke-width="4.5" stroke-dasharray="115 150" stroke-linecap="round" transform="rotate(135 32 32)" />
+  
+  <!-- Solid White Wear Gauge Arc -->
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="88 150" stroke-linecap="round" transform="rotate(135 32 32)" />
+  
+  <!-- M.2 PCB Board -->
+  <rect x="22" y="16" width="20" height="32" rx="3" fill="#111827" stroke="#ffffff" stroke-width="2.2" />
+  
+  <!-- Notch -->
+  <circle cx="32" cy="16" r="2.2" fill="#000000" />
+  
+  <!-- Controller IC -->
+  <rect x="25.5" y="21" width="13" height="10" rx="1" fill="#1f2937" stroke="#f3f4f6" stroke-width="1.6" />
+  
+  <!-- NAND Flash Die -->
+  <rect x="25.5" y="33" width="13" height="9" rx="1" fill="#1f2937" stroke="#e5e7eb" stroke-width="1.6" />
+  
+  <!-- Connector Pins -->
+  <rect x="25" y="45" width="3" height="3.5" rx="0.5" fill="#ffffff" />
+  <rect x="29.5" y="45" width="5" height="3.5" rx="0.5" fill="#ffffff" />
+  <rect x="36" y="45" width="3" height="3.5" rx="0.5" fill="#ffffff" />
 </svg>
